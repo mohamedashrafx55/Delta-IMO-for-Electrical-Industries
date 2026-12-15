@@ -1,0 +1,28 @@
+{
+  "name": "delta-imo-desktop",
+  "productName": "Delta Imo",
+  "version": "1.0.0",
+  "description": "Delta Imo Production",
+  "author": "Delta Imo",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64" },
+  "devDependencies": { "electron": "33.4.11", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.deltaimo.production",
+    "productName": "Delta Imo",
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "icon": "build/icon.ico", "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Delta Imo",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "artifactName": "DeltaImo-Setup-${version}.${ext}"
+  }
+}

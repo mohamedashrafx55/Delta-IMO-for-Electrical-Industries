@@ -1,0 +1,8 @@
+{
+  "appId": "com.deltaimo.production",
+  "appName": "Delta Imo",
+  "webDir": "www",
+  "backgroundColor": "#0a2342",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

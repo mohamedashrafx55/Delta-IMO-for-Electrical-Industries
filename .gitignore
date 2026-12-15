@@ -1,0 +1,9 @@
+node_modules/
+www/
+android/
+desktop/app/
+desktop/dist/
+desktop/node_modules/
+*.keystore
+*.jks
+keystore*.txt

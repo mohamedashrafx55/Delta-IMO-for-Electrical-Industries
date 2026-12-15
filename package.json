@@ -1,0 +1,29 @@
+{
+  "name": "delta-imo-production",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Delta Imo Production - تتبع الشحنات من بداية التصنيع للتسليم",
+  "scripts": {
+    "sync": "node scripts/sync-app.js",
+    "bundle": "esbuild native-entry.js --bundle --minify --format=iife --outfile=www/native.js",
+    "build:web": "npm run sync && npm run bundle",
+    "android:add": "npx cap add android",
+    "android:prepare": "node scripts/prepare-android.js",
+    "android:assets": "npx capacitor-assets generate --android --assetPath assets",
+    "android:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "9.1.2",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.24.0"
+  }
+}
