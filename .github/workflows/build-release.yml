@@ -1,26 +1,53 @@
 name: Build and Release
 
-# يشتغل لما تعمل Tag بصيغة v1.0.0 أو v1.1.0 ... (أو يدوي من تبويب Actions)
+# يشتغل تلقائيًا لما يتغير البرنامج (app/index.html) على main.
+# رقم الإصدار بيتقرا من APP_VERSION جوه البرنامج. لو الإصدار ده اتنشر قبل كده بيتخطى.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'desktop/**'
+      - 'native-entry.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'assets/**'
+      - 'RELEASE_NOTES.md'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'رقم الإصدار (مثال 1.0.0) - بدون v'
-        required: true
-        default: '1.0.0'
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 env:
-  APP_VERSION: ${{ github.event.inputs.version || github.ref_name }}
   UPDATE_REPO: ${{ github.repository }}
 
 jobs:
-  android:
+  prep:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o "const APP_VERSION='[^']*'" app/index.html | head -1 | sed "s/.*='//;s/'//")
+          echo "version=$V" >> $GITHUB_OUTPUT
+          if gh release view "v$V" >/dev/null 2>&1; then echo "skip=true" >> $GITHUB_OUTPUT; echo "الإصدار v$V منشور قبل كده - تخطي"; else echo "skip=false" >> $GITHUB_OUTPUT; fi
+
+  android:
+    needs: prep
+    if: needs.prep.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Set version
@@ -73,7 +100,11 @@ jobs:
         with: { name: android, path: out/* }
 
   windows:
+    needs: prep
+    if: needs.prep.outputs.skip == 'false'
     runs-on: windows-latest
+    env:
+      APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Set version
@@ -95,9 +126,12 @@ jobs:
         with: { name: windows, path: desktop/dist/DeltaImo-Setup-*.exe }
 
   release:
-    needs: [android, windows]
+    needs: [prep, android, windows]
     runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
       - name: Set version
@@ -107,5 +141,6 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           name: Delta Imo ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           body_path: RELEASE_NOTES.md
           files: dist/*
