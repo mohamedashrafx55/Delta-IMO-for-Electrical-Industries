@@ -272,6 +272,25 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .bar2{height:10px;border-radius:6px;background:var(--acc);min-width:3px}
 #printArea{display:none}
 @media print{body.pn #app,body.pn #lock,body.pn #modal,body.pn #splash,body.pn .toast{display:none!important}body.pn #printArea{display:block!important;color:#000;background:#fff;direction:inherit}html:has(body.pn),body.pn{background:#fff!important}}
+
+/* ===== corporate logo style (v1.0.1): clean, precise, no glow / sparks / lightning ===== */
+.sp-flash,.ring,.spark,canvas.lgx-cv{display:none!important}
+.lgx svg.emb,.lgx.hit svg.emb{filter:none!important;transform:none!important}
+.lgx .bl,.lgx.an .bl{animation:none}
+.lgx.an{animation:none}.lgx.an::after{display:none}
+.lgx.an .tm{stroke-dashoffset:1;animation:draw .75s .15s cubic-bezier(.65,0,.25,1) forwards}
+.lgx.an .bl{opacity:0;animation:boltWipe .42s .85s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes boltWipe{0%{opacity:1;clip-path:inset(0 0 100% 100%);transform:translate(10%,-10%)}100%{opacity:1;clip-path:inset(-10% -10% -10% -10%);transform:none}}
+#splash{background:linear-gradient(160deg,#0c3566 0%,#082545 55%,#051a31 100%)}
+.sp-stage{height:190px}
+.lt{font-weight:700;font-size:30px;letter-spacing:9px}
+.lt span{transform:translateY(10px) scale(1);text-shadow:none;animation:letter .45s cubic-bezier(.2,.7,.2,1) forwards}
+.lt span:nth-child(-n+5){color:#fff}.lt span:nth-child(n+7){color:#e0b53a}
+.sp-sub{letter-spacing:.5px;animation-delay:1.9s}
+.sp-bar{height:2px;width:160px}.sp-bar i{background:#e0b53a;animation-duration:2.6s}
+@media (prefers-reduced-motion:reduce){.lgx.an .bl{opacity:1;clip-path:none}}
+html[data-anim=simple] .lgx.an .bl{animation-delay:.5s!important}
+html[data-anim=off] .lgx.an .bl{opacity:1;clip-path:none}
 </style>
 </head>
 <body>
@@ -398,7 +417,7 @@ attDocs:'Documents & photos (supply order etc.)',shootPo:'Photograph supply orde
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.0.0',UPDATE_REPO_DEFAULT='';
+const APP_VERSION='1.0.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -447,7 +466,7 @@ function _arc(ctx,x1,y1,x2,y2,w,disp,depth){
 }
 const lg0=cv=>cv.closest('.lgx');
 function zapTick(){
-  if(document.hidden)return;
+  return;
   document.querySelectorAll('canvas.lgx-cv').forEach(cv=>{
     const box=cv.parentElement.getBoundingClientRect();if(!box.width)return;
     let st=_zs.get(cv);const lv=cv.dataset.lv||'lo';
@@ -604,6 +623,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+ {v:'1.0.1',d:'2026-12-16',ar:['أنيميشن لوجو جديد بأسلوب مؤسسي هادئ وحاد (بدون توهج أو صواعق)','مستودع التحديثات مضبوط تلقائيًا'],en:['New calm, sharp corporate logo animation (no glow or lightning)','Update repository preset']},
  {v:'1.0.0',d:'2026-12-15',ar:['أول إصدار رسمي: شحنات جديدة / قيد التنفيذ / مكتملة / سجل / عملاء / تصدير وتسليم','شيت التصنيع بالدورات والأجزاء (جسم، وش، باب، قاعدة) والمتبقي والإجماليات','جرد مخزنين مع حد أدنى وسجل حركات وخصم تلقائي اختياري','خطة تصنيع مجمّعة وتنبيهات التأخير وعدم توازن الأجزاء','إذن تسليم للطباعة والهالك والمرفوض','عنوان للشحنة وأصناف اختيارية واستيراد أصناف من Excel/CSV','أنيميشن للبرنامج كله مع اختيار كامل / بسيط / متوقف','أذونات وبصمة وفحص تحديثات داخل البرنامج'],en:['First official release: new / in-progress / completed shipments, log, customers, export & delivery','Manufacturing sheet with cycles and parts (body, face, door, base), remaining and totals','Two-store inventory with minimum stock, movement log and optional auto-deduct','Consolidated manufacturing plan, delay and part-imbalance alerts','Printable delivery note, reject & scrap tracking','Shipment title, optional items, Excel/CSV items import','Full-app animation with Full / Simple / Off','Permissions, fingerprint and in-app update check']}
 ];
 const verParts=v=>String(v||'').replace(/^v/i,'').split('.').map(x=>parseInt(x)||0);
@@ -672,10 +692,10 @@ function initSplash(){
   const sp=$('#splash');if(animLv()==='off'){sp.style.display='none';showLock();return}
   const sparks=Array.from({length:14},(_,i)=>{const a=Math.random()*6.28,d=90+Math.random()*120;return `<i class="spark" style="left:50%;top:44%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${1.2+Math.random()*1.8}s"></i>`}).join('');
   sp.innerHTML=`<i class="sp-flash"></i>${sparks}<div class="sp-stage"><i class="ring"></i><i class="ring"></i><i class="ring"></i>${logoHtml()}</div>
-  <div class="lt">${'DELTA IMO'.split('').map((c,i)=>`<span style="animation-delay:${1.5+i*.09}s">${c===' '?'&nbsp;':c}</span>`).join('')}</div>
+  <div class="lt">${'DELTA IMO'.split('').map((c,i)=>`<span style="animation-delay:${1.45+i*.05}s">${c===' '?'&nbsp;':c}</span>`).join('')}</div>
   <div class="sp-sub">${t('sub')}</div><div class="sp-bar"><i></i></div><div class="sp-skip">${t('skip')}</div>`;
   let gone=false;const end=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>{sp.style.display='none'},650);showLock()};
-  sp.onclick=end;setTimeout(end,animLv()==='simple'?2500:4200);
+  sp.onclick=end;setTimeout(end,animLv()==='simple'?2200:3300);
 }
 
 /* ===================== auth ===================== */
