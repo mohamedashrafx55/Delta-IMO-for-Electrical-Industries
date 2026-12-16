@@ -34,9 +34,7 @@ h2{margin:0;font-size:19px}
 .sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2c335,#fff);animation:load 3.8s ease-in-out forwards}
 .sp-skip{position:absolute;bottom:22px;color:#6f8cb0;font-size:12px}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes boltIn{0%{opacity:0;transform:translate(45%,-70%) scale(1.7) rotate(-14deg);filter:brightness(4)}70%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:brightness(3)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes slam{0%{transform:none}18%{transform:translate(-3px,2px) scale(1.07)}36%{transform:translate(3px,-2px) scale(.98)}55%{transform:translate(-2px,1px) scale(1.03)}100%{transform:none}}
-@keyframes shock{0%{opacity:.95;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
+@keyframes boltIn{0%{opacity:0;transform:scale(.2) rotate(-25deg)}60%{opacity:1;transform:scale(1.25) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 4px rgba(242,195,53,.5))}50%{filter:drop-shadow(0 0 20px rgba(242,195,53,1))}}
 @keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}
 @keyframes letter{to{opacity:1;transform:none}}
@@ -49,17 +47,15 @@ h2{margin:0;font-size:19px}
 /* logo + electricity */
 .lgx{position:relative;display:inline-block;line-height:0}
 .lgx .in{position:relative;height:100%}
-.lgx svg.emb{position:relative;z-index:2;height:100%;width:auto;max-width:none;max-height:none;display:block;overflow:visible;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 5px rgba(90,160,255,.85));transition:transform .08s,filter .08s}
+.lgx svg.emb{position:relative;z-index:2;height:100%;width:auto;max-width:none;max-height:none;display:block;overflow:visible;filter:drop-shadow(0 0 3px rgba(170,210,255,.85)) drop-shadow(0 0 8px rgba(90,166,245,.6))}
 .lgx canvas.lgx-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
 .lgx .tm{stroke-dasharray:1;stroke-dashoffset:0}
-.lgx.an .tm{stroke-dashoffset:1;animation:draw .8s .1s cubic-bezier(.7,0,.2,1) forwards}
-.lgx.an{animation:slam .5s .9s cubic-bezier(.2,.8,.2,1) both}
-.lgx.an::after{content:'';position:absolute;left:50%;top:50%;width:12%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px #7fc4ff,inset 0 0 12px #7fc4ff;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;z-index:3;animation:shock .6s .92s ease-out forwards}
+.lgx.an .tm{stroke-dashoffset:1;animation:draw 1.5s .2s ease forwards}
 .lgx .bl{transform-box:fill-box;transform-origin:50% 60%;animation:boltGlow 1.8s ease-in-out infinite}
-.lgx.an .bl{opacity:0;animation:boltIn .26s .9s cubic-bezier(.9,0,.15,1) forwards,boltGlow 1.8s 1.3s ease-in-out infinite}
+.lgx.an .bl{opacity:0;animation:boltIn .6s 1.2s cubic-bezier(.2,1.4,.4,1) forwards,boltGlow 1.8s 1.9s ease-in-out infinite}
 .lgx .bg{transition:filter .05s}
 .lgx.hit .bg{filter:brightness(1.7) drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ff4040)}
-.lgx.hit svg.emb{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 12px rgba(130,205,255,1));transform:scale(1.045)}
+.lgx.hit svg.emb{filter:drop-shadow(0 0 12px rgba(150,215,255,.95))}
 .sp-stage .lgx{height:150px}
 .sp-stage{height:230px}
 #lock .lbox .lg{height:auto;background:linear-gradient(160deg,#0b2a4a,#0a1c33);margin:-26px -22px 14px;border-radius:22px 22px 0 0;padding:20px 0 16px;overflow:hidden;position:relative}
@@ -272,25 +268,6 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .bar2{height:10px;border-radius:6px;background:var(--acc);min-width:3px}
 #printArea{display:none}
 @media print{body.pn #app,body.pn #lock,body.pn #modal,body.pn #splash,body.pn .toast{display:none!important}body.pn #printArea{display:block!important;color:#000;background:#fff;direction:inherit}html:has(body.pn),body.pn{background:#fff!important}}
-
-/* ===== corporate logo style (v1.0.1): clean, precise, no glow / sparks / lightning ===== */
-.sp-flash,.ring,.spark,canvas.lgx-cv{display:none!important}
-.lgx svg.emb,.lgx.hit svg.emb{filter:none!important;transform:none!important}
-.lgx .bl,.lgx.an .bl{animation:none}
-.lgx.an{animation:none}.lgx.an::after{display:none}
-.lgx.an .tm{stroke-dashoffset:1;animation:draw .75s .15s cubic-bezier(.65,0,.25,1) forwards}
-.lgx.an .bl{opacity:0;animation:boltWipe .42s .85s cubic-bezier(.3,.7,.2,1) forwards}
-@keyframes boltWipe{0%{opacity:1;clip-path:inset(0 0 100% 100%);transform:translate(10%,-10%)}100%{opacity:1;clip-path:inset(-10% -10% -10% -10%);transform:none}}
-#splash{background:linear-gradient(160deg,#0c3566 0%,#082545 55%,#051a31 100%)}
-.sp-stage{height:190px}
-.lt{font-weight:700;font-size:30px;letter-spacing:9px}
-.lt span{transform:translateY(10px) scale(1);text-shadow:none;animation:letter .45s cubic-bezier(.2,.7,.2,1) forwards}
-.lt span:nth-child(-n+5){color:#fff}.lt span:nth-child(n+7){color:#e0b53a}
-.sp-sub{letter-spacing:.5px;animation-delay:1.9s}
-.sp-bar{height:2px;width:160px}.sp-bar i{background:#e0b53a;animation-duration:2.6s}
-@media (prefers-reduced-motion:reduce){.lgx.an .bl{opacity:1;clip-path:none}}
-html[data-anim=simple] .lgx.an .bl{animation-delay:.5s!important}
-html[data-anim=off] .lgx.an .bl{opacity:1;clip-path:none}
 </style>
 </head>
 <body>
@@ -461,12 +438,12 @@ function _arc(ctx,x1,y1,x2,y2,w,disp,depth){
   const nx=-(y2-y1),ny=(x2-x1),nl=Math.hypot(nx,ny)||1;
   for(let i=1;i<n;i++){const f=i/n,o=(Math.random()-.5)*disp*Math.sin(f*Math.PI);pts.push([x1+(x2-x1)*f+nx/nl*o,y1+(y2-y1)*f+ny/nl*o])}
   pts.push([x2,y2]);
-  [[w*2.8,'rgba(70,160,255,.22)'],[w*1.3,'rgba(150,220,255,.85)'],[w*.65,'#fff']].forEach(([lw,c])=>{ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()});
+  [[w*4,'rgba(80,170,255,.28)'],[w*2,'rgba(140,210,255,.55)'],[w*.8,'#fff']].forEach(([lw,c])=>{ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()});
   if(depth<1&&Math.random()<.7){const k=1+Math.floor(Math.random()*(n-2)),p=pts[k],a=Math.atan2(y2-y1,x2-x1)+(Math.random()-.5)*1.6,l=Math.hypot(x2-x1,y2-y1)*(.25+Math.random()*.3);_arc(ctx,p[0],p[1],p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l,w*.7,disp*.7,depth+1)}
 }
 const lg0=cv=>cv.closest('.lgx');
 function zapTick(){
-  return;
+  if(document.hidden)return;
   document.querySelectorAll('canvas.lgx-cv').forEach(cv=>{
     const box=cv.parentElement.getBoundingClientRect();if(!box.width)return;
     let st=_zs.get(cv);const lv=cv.dataset.lv||'lo';
@@ -623,7 +600,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
- {v:'1.0.1',d:'2026-12-16',ar:['أنيميشن لوجو جديد بأسلوب مؤسسي هادئ وحاد (بدون توهج أو صواعق)','مستودع التحديثات مضبوط تلقائيًا'],en:['New calm, sharp corporate logo animation (no glow or lightning)','Update repository preset']},
+ {v:'1.0.1',d:'2026-12-16',ar:['أنيميشن اللوجو الأصلي بحركته السلسة وتأثيرات الكهرباء','مستودع التحديثات مضبوط تلقائيًا'],en:['Original smooth logo animation with electric effects','Update repository preset']},
  {v:'1.0.0',d:'2026-12-15',ar:['أول إصدار رسمي: شحنات جديدة / قيد التنفيذ / مكتملة / سجل / عملاء / تصدير وتسليم','شيت التصنيع بالدورات والأجزاء (جسم، وش، باب، قاعدة) والمتبقي والإجماليات','جرد مخزنين مع حد أدنى وسجل حركات وخصم تلقائي اختياري','خطة تصنيع مجمّعة وتنبيهات التأخير وعدم توازن الأجزاء','إذن تسليم للطباعة والهالك والمرفوض','عنوان للشحنة وأصناف اختيارية واستيراد أصناف من Excel/CSV','أنيميشن للبرنامج كله مع اختيار كامل / بسيط / متوقف','أذونات وبصمة وفحص تحديثات داخل البرنامج'],en:['First official release: new / in-progress / completed shipments, log, customers, export & delivery','Manufacturing sheet with cycles and parts (body, face, door, base), remaining and totals','Two-store inventory with minimum stock, movement log and optional auto-deduct','Consolidated manufacturing plan, delay and part-imbalance alerts','Printable delivery note, reject & scrap tracking','Shipment title, optional items, Excel/CSV items import','Full-app animation with Full / Simple / Off','Permissions, fingerprint and in-app update check']}
 ];
 const verParts=v=>String(v||'').replace(/^v/i,'').split('.').map(x=>parseInt(x)||0);
@@ -692,10 +669,10 @@ function initSplash(){
   const sp=$('#splash');if(animLv()==='off'){sp.style.display='none';showLock();return}
   const sparks=Array.from({length:14},(_,i)=>{const a=Math.random()*6.28,d=90+Math.random()*120;return `<i class="spark" style="left:50%;top:44%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${1.2+Math.random()*1.8}s"></i>`}).join('');
   sp.innerHTML=`<i class="sp-flash"></i>${sparks}<div class="sp-stage"><i class="ring"></i><i class="ring"></i><i class="ring"></i>${logoHtml()}</div>
-  <div class="lt">${'DELTA IMO'.split('').map((c,i)=>`<span style="animation-delay:${1.45+i*.05}s">${c===' '?'&nbsp;':c}</span>`).join('')}</div>
+  <div class="lt">${'DELTA IMO'.split('').map((c,i)=>`<span style="animation-delay:${1.5+i*.09}s">${c===' '?'&nbsp;':c}</span>`).join('')}</div>
   <div class="sp-sub">${t('sub')}</div><div class="sp-bar"><i></i></div><div class="sp-skip">${t('skip')}</div>`;
   let gone=false;const end=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>{sp.style.display='none'},650);showLock()};
-  sp.onclick=end;setTimeout(end,animLv()==='simple'?2200:3300);
+  sp.onclick=end;setTimeout(end,animLv()==='simple'?2500:4200);
 }
 
 /* ===================== auth ===================== */
