@@ -4,6 +4,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 
 const NB = {
@@ -16,6 +17,30 @@ const NB = {
   // فتح رابط خارجي (تنزيل التحديث)
   async open(url) { await Browser.open({ url }); },
   async exit() { try { await App.exitApp(); } catch (e) {} },
+  // حفظ نسخة تلقائية في مجلد المستندات بدون نافذة مشاركة
+  async autoSave(name, text) {
+    const path = 'DeltaImo-Backups/' + String(name).replace(/[^\w.\-]/g, '_');
+    await Filesystem.writeFile({ path, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
+  },
+  // جدولة إشعارات تذكير النسخ الاحتياطي (تعمل والبرنامج مغلق)
+  async scheduleReminders(list, title, body) {
+    try {
+      const pend = await LocalNotifications.getPending();
+      if (pend.notifications && pend.notifications.length) await LocalNotifications.cancel({ notifications: pend.notifications.filter(n => n.id >= 9100 && n.id < 9200).map(n => ({ id: n.id })) });
+      if (!list || !list.length) return;
+      let perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
+      if (perm.display !== 'granted') return;
+      const items = list.slice(0, 20).map((r, i) => {
+        const [h, m] = String(r.time || '15:30').split(':').map(Number);
+        const on = { hour: h || 0, minute: m || 0 };
+        if (r.freq === 'weekly') on.weekday = (+r.dow || 0) + 1;
+        if (r.freq === 'monthly') on.day = Math.min(28, Math.max(1, +r.dom || 1));
+        return { id: 9100 + i, title: title || 'Delta Imo', body: body || '', schedule: { on, allowWhileIdle: true } };
+      });
+      await LocalNotifications.schedule({ notifications: items });
+    } catch (e) {}
+  },
   bioOk: false,
   async bioAuth(reason) {
     await BiometricAuth.authenticate({
