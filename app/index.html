@@ -245,6 +245,28 @@ th{background:rgba(21,88,160,.1);font-size:13px}
 td.l,th.l{text-align:start}
 td input.num{width:72px;text-align:center;padding:6px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stp{flex:1 1 160px;display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
+.stp b{width:24px;height:24px;border-radius:50%;background:rgba(21,88,160,.18);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.stp.on{border-color:var(--pri2);background:rgba(21,88,160,.16);box-shadow:0 0 0 1px var(--pri2) inset}
+.stp.on b{background:var(--pri2);color:#fff}
+.stp:disabled{opacity:.45;cursor:not-allowed}
+.gw{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.gt{width:max-content;min-width:100%}
+.gr{display:grid;grid-template-columns:var(--cols)}
+.gr>div{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;border-bottom:1px solid var(--bd);border-inline-end:1px solid var(--bd);min-width:0;overflow-wrap:anywhere;box-sizing:border-box}
+.gr>div.l{justify-content:flex-start;text-align:start}
+.gr .gcw{min-width:0;width:100%}
+.gh>div{background:rgba(21,88,160,.1);font-size:13px;font-weight:700;flex-direction:column;gap:4px;line-height:1.35}
+.gi>div:first-child{border-top:0}
+.gi{border-bottom:2px solid var(--pri2)}
+.gi>div{border-bottom-color:var(--bd)}
+.gf>div{background:rgba(217,165,20,.14);font-weight:800}
+.gr input.num{width:100%;max-width:100px;text-align:center;padding:6px}
+.gr input.gnote{width:100%;padding:6px}
+.gr input.cdate{width:100%;max-width:120px;font-size:12px;padding:4px}
+.gr .ok{color:var(--ok);font-weight:700}.gr .neg{color:var(--bad);font-weight:700}.gr .rem{color:var(--warn);font-weight:700}
+@media print{.gw{overflow:visible}.stages{display:none}}
 .tw table.fx{table-layout:fixed;min-width:0;width:auto}
 .tw table.fx th,.tw table.fx td{vertical-align:middle;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 .tw table.fx td.l{white-space:normal;overflow-wrap:anywhere}
@@ -400,20 +422,111 @@ const PARTS=['body','face','door','base'];
 const GOVS=[['القاهرة','Cairo'],['الجيزة','Giza'],['الإسكندرية','Alexandria'],['القليوبية','Qalyubia'],['الشرقية','Sharqia'],['الدقهلية','Dakahlia'],['الغربية','Gharbia'],['المنوفية','Monufia'],['البحيرة','Beheira'],['كفر الشيخ','Kafr El Sheikh'],['دمياط','Damietta'],['بورسعيد','Port Said'],['الإسماعيلية','Ismailia'],['السويس','Suez'],['شمال سيناء','North Sinai'],['جنوب سيناء','South Sinai'],['الفيوم','Faiyum'],['بني سويف','Beni Suef'],['المنيا','Minya'],['أسيوط','Asyut'],['سوهاج','Sohag'],['قنا','Qena'],['الأقصر','Luxor'],['أسوان','Aswan'],['البحر الأحمر','Red Sea'],['الوادي الجديد','New Valley'],['مطروح','Matrouh']];
 /* أكواد وأسماء من موقع الشركة - راجعها مع أكواد المصنع الداخلية */
 const DEFAULT_CATALOG=[
-['3002','لوحة 8 خط'],['3118','متعددة 9 خط جولدن إيمو (18*22*8)'],['11693','متعددة 12 خط جولدن إيمو (19*30*8)'],
-['3130','عمومي + 12 خط بارة ثابتة (28*33*9)'],['3092','عمومي + 12 خط جولدن إيمو (28*33*10)'],['12832','عمومي + 12 خط بالفيش بون (40*50*11.5)'],
-['3131','عمومي + 18 خط بارة ثابتة (28*37.5*9)'],['3093','عمومي + 18 خط جولدن إيمو (28*37.5*10)'],['12833','عمومي + 18 خط بالفيش بون (40*56*11.5)'],
-['3025','لوحة 1 عداد + قاطع (25*30*8.5)'],['11937','لوحة 1 عداد + عمومي جولدن إيمو (25*30*10)'],
-['3120','لوحة 2 عداد (30*47*12)'],['3106','لوحة 2 عداد جولدن إيمو (30*47*12)'],
-['3121','لوحة 3 عداد (38*60*12)'],['3107','لوحة 3 عداد جولدن إيمو (38*60*12)'],
-['3122','لوحة 4 عداد (45*60*12)'],['3089','لوحة 4 عداد جولدن إيمو (45*60*12)'],
+['3002','لوحة 8 خط'],
+['3118','متعددة 9 خط جولدن إيمو (18*22*8)'],
+['11693','متعددة 12 خط جولدن إيمو (19*30*8)'],
+['3130','عمومي + 12 خط بارة ثابتة (28*33*9)'],
+['3092','عمومي + 12 خط جولدن إيمو (28*33*10)'],
+['12832','عمومي + 12 خط بالفيش بون (40*50*11.5)'],
+['3131','عمومي + 18 خط - بارة ثابتة (28*37.5*9)'],
+['3093','عمومي + 18 خط جولدن إيمو (28*37.5*10)'],
+['12833','عمومي + 18 خط بالفيش بون (40*56*11.5)'],
+['3132','عمومي + 24 خط - بارة ثابتة (32*44.5*9)'],
+['3094','عمومي + 24 خط جولدن إيمو (32*44.5*10)'],
+['12834','عمومي + 24 خط بالفيش بون (40*61*11.5)'],
+['3133','عمومي + 36 خط - بارة ثابتة (55*32*9)'],
+['3096','عمومي + 36 خط جولدن إيمو (55*32*10)'],
+['12835','عمومي +36 خط بالفيش بون (40*71*11.5)'],
+['10710','عمومي + 48 خط - بارة ثابتة (32*67*9)'],
+['14784','عمومي + 48 خط جولدن إيمو (32*67*10)'],
+['12836','عمومي + 48 خط بالفيش بون (40*81*11.5)'],
+['1041','بواط 15*20 مسمار'],
+['1001','بواط 15*30 مسمار'],
+['1002','بواط 15*40 مسمار'],
+['1003','بواط 20*20 مسمار'],
+['3134','بواط 20*20 كالون'],
+['1005','بواط 20*30 مسمار'],
+['3135','بواط 20*30 كالون'],
+['1007','بواط 20*40 مسمار'],
+['3136','بواط 20*40 كالون'],
+['1010','بواط 20*50 مسمار'],
+['3137','بواط 20*50 كالون'],
+['1012','بواط 20*60 مسمار'],
+['3146','بواط 20*60 كالون'],
+['1015','بواط 25*25 مسمار'],
+['3138','بواط 25*25 كالون'],
+['1017','بواط 30*30 مسمار'],
+['3139','بواط 30*30 كالون'],
+['1019','بواط 30*40 مسمار'],
+['3140','بواط 30*40 كالون'],
+['1021','بواط 30*50 مسمار'],
+['3141','بواط 30*50 كالون'],
+['1023','بواط 30*60 مسمار'],
+['3142','بواط 30*60 كالون'],
+['13432','بواط 30*80 كالون'],
+['14766','بواط 30*90 كالون'],
+['14767','بواط 30*100 كالون'],
+['1025','بواط 40*40 مسمار'],
+['3143','بواط 40*40 كالون'],
+['1027','بواط 40*50 مسمار'],
+['3144','بواط 40*50 كالون'],
+['1029','بواط 40*60 مسمار'],
+['3145','بواط 40*60 كالون'],
+['3103','لوحة اتصالات 30*30*12 جولدن إيمو'],
+['10625','لوحة اتصالات 30*40*12 جولدن إيمو'],
+['3011','عداد + 6 خط - بارة ثابتة (30*30*8.5)'],
+['3012','عداد قديم + 6 خط - بارة ثابتة (30*30*12)'],
+['3088','عداد + 6 خط جولدن إيمو (30*40*10)'],
+['3013','عداد + 9 خط + عمومي - بارة ثابتة (26.5*42*8.5)'],
+['3014','عداد + 12 خط + عمومي - بارة ثابتة (31*42*8.5)'],
+['3091','عداد + 12 خط + عمومي جولدن إيمو (34*42*10)'],
+['3016','عداد + 18 خط + عمومي - بارة ثابتة (28*54*8.5)'],
+['3018','عداد + 24 خط + عمومي - بارة ثابتة (31*54*8.5)'],
+['3020','عداد + 36 خط + عمومي - بارة ثابتة (31*66*8.5)'],
+['3022','عداد تجاري فقط - 3 فاز (30*40*10)'],
+['3023','عداد تجاري - 3 فاز + عمومي بارة ثابتة (32*42*10)'],
+['11329','عداد تجاري - 3 فاز + عمومي جولدن إيمو (32*42*10)'],
+['3024','عداد تجاري - 3 فاز + 12 خط - بارة ثابتة (32*42*10)'],
+['3115','عداد تجاري + 12 خط جولدن إيمو (32*42*10)'],
+['10560','عداد تجاري - 3 فاز + إنارة + 24 خط بارة ثابتة (45*63*10)'],
+['3025','لوحة 1 عداد + قاطع (25*30*8.5)'],
+['11937','لوحة 1 عداد + عمومي جولدن إيمو (25*30*10)'],
+['3120','لوحة 2 عداد (30*47*12)'],
+['3106','لوحة 2 عداد جولدن إيمو (30*47*12)'],
+['3121','لوحة 3 عداد (38*60*12)'],
+['3107','لوحة 3 عداد جولدن إيمو (38*60*12)'],
+['3122','لوحة 4 عداد (45*60*12)'],
+['3089','لوحة 4 عداد جولدن إيمو (45*60*12)'],
 ['3123','لوحة 6 عداد (54*70*12)'],
-['3103','لوحة اتصالات 30*30*12 جولدن إيمو'],['10625','لوحة اتصالات 30*40*12 جولدن إيمو']
+['3090','لوحة 6 عداد جولدن إيمو (54*70*12)'],
+['3124','لوحة 8 عداد (68.5*70*12)'],
+['3125','لوحة 8 عداد جولدن (68.5*70*12)'],
+['3126','لوحة 10 عداد (68.5*85*12)'],
+['3127','لوحة 10 عداد جولدن إيمو (68.5*82*12)'],
+['3128','لوحة 12 عداد (90*90*12)'],
+['3129','لوحة 12 عداد جولدن إيمو (90*90*12)'],
+['3029','لوحة 4 عداد 4 سكينة (70*75*12)'],
+['3031','لوحة 6 عداد 6 سكينة (75*100*12)'],
+['3071','لوحة 8 عداد 8 سكينة (75*130*12)'],
+['3055','لوحة 10 عداد 10 سكينة (75*160*12)'],
+['2002','هاي ربشن (25*30*12) جولدن إيمو'],
+['2041','هاي ربشن (25*30*15) جولدن إيمو'],
+['4770','هاي ربشن (30*40*12) جولدن إيمو'],
+['2042','هاي ربشن (30*40*15) جولدن إيمو'],
+['4771','هاي ربشن (40*50*16) جولدن إيمو'],
+['2044','هاي ربشن (40*50*20) جولدن إيمو'],
+['14772','هاي ربشن (40*60*16) جولدن إيمو'],
+['2045','هاي ربشن (40*60*20) جولدن إيمو'],
+['14775','هاي ربشن (50*60*16) جولدن إيمو'],
+['14773','هاي ربشن (50*70*16) جولدن إيمو'],
+['2047','هاي ربشن (50*70*20) جولدن إيمو'],
+['2049','هاي ربشن (60*80*20) جولدن إيمو'],
+['2050','هاي ربشن (80*100*20) جولدن إيمو']
 ].map(a=>({code:a[0],name:a[1]}));
 
 const T={ar:{
 company:'دلتا إيمو',sub:'للصناعات الكهربائية',app:'إدارة الشحنات والتصنيع',skip:'اضغط للتخطي',
-tabNew:'الشحنات الجديدة',tabProg:'قيد التنفيذ',tabDone:'المكتملة',tabLog:'السجل',tabSet:'الإعدادات',
+tabNew:'الشحنات الجديدة',tabProg:'قيد التنفيذ',tabDone:'الشحنات المكتملة',tabLog:'السجل',tabSet:'الإعدادات',
 hello:'أهلاً',lock:'قفل',setupT:'إعداد أول مرة',setupH:'اختر كلمة السر',username:'اسم المستخدم',password:'كلمة السر',confirmPw:'تأكيد كلمة السر',
 create:'إنشاء وبدء',login:'دخول',bioLogin:'الدخول بالبصمة',wrongPw:'كلمة السر غير صحيحة',pwShort:'كلمة السر 4 أحرف على الأقل',pwMis:'كلمتا السر غير متطابقتين',nameReq:'اكتب اسم المستخدم',
 bioNone:'البصمة غير مفعّلة. فعّلها من الإعدادات بعد الدخول.',bioUnsup:'البصمة غير متاحة هنا. تحتاج فتح البرنامج من رابط HTTPS أو كتطبيق.',bioFail:'تعذّر التحقق بالبصمة',bioOn:'تم تفعيل البصمة',bioOff:'تم إيقاف البصمة',bioEnable:'تفعيل البصمة',bioDisable:'إيقاف البصمة',
@@ -439,7 +552,7 @@ home:'الرئيسية',logShips:'الشحنات',logDays:'اليوميات',fro
 docs:'ملاحظات ومرفقات',tNotes:'الملاحظات',tFiles:'المرفقات',addNote:'إضافة ملاحظة',noteHint:'اكتب ملاحظة عن الشحنة في مرحلتها الحالية...',noNotes:'لا توجد ملاحظات',noFiles:'لا توجد مرفقات',genNote:'ملاحظة وقت الإنشاء',
 upFile:'إضافة ملف / صورة / صوت',camera:'تصوير',rec:'تسجيل صوت',recStop:'إيقاف التسجيل',tooBig:'الملف أكبر من 25MB:',recUnsup:'التسجيل غير متاح هنا',recFail:'تعذّر الوصول للميكروفون',delFileAsk:'حذف هذا المرفق؟',delNoteAsk:'حذف هذه الملاحظة؟',
 ev_created:'إنشاء شحنة',ev_started:'بدء التنفيذ',ev_done:'إنجاز الشحنة',ev_reopen:'إعادة فتح',ev_note:'ملاحظة',ev_file:'مرفق',ev_cycle:'دورة',ev_deliv:'تسليم',
-tabDeliv:'التصدير والتسليم',openDeliv:'جدول التسليم',delivery:'تسليمة',addDeliv:'+ تسليمة جديدة',rmDeliv:'حذف آخر تسليمة',rmDelivAsk:'آخر تسليمة فيها كميات. حذفها؟',delivTotal:'إجمالي المُسلَّم',delivCycTotal:'إجمالي التسليمة',sumDeliv:'تم تسليمه',noDeliv:'لا توجد شحنات ناقصة تسليم. الشحنات قيد التنفيذ اللي لسه عليها كميات بتظهر هنا، واللي اتسلمت بالكامل بتنتقل للمكتملة تلقائيًا.',tabCust:'العملاء',custN:'عميل',ships:'عدد الشحنات',pos:'أوامر التوريد',lastShip:'آخر شحنة',totals:'الإجمالي',cNameReq:'اكتب اسم العميل',autoDone:'تسليم كامل تلقائي',autoDoneMsg:'تم تسليم الشحنة بالكامل ونُقلت للمكتملة',editCust:'تعديل بيانات العميل',custNote:'التعديل بيتطبق على كل شحنات العميل.',
+tabDeliv:'الشحن والتصدير',openDeliv:'جدول التسليم',delivery:'تسليمة',addDeliv:'+ تسليمة جديدة',rmDeliv:'حذف آخر تسليمة',rmDelivAsk:'آخر تسليمة فيها كميات. حذفها؟',delivTotal:'إجمالي المُسلَّم',delivCycTotal:'إجمالي التسليمة',sumDeliv:'تم تسليمه',noDeliv:'لا توجد شحنات ناقصة تسليم. الشحنات قيد التنفيذ اللي لسه عليها كميات بتظهر هنا، واللي اتسلمت بالكامل بتنتقل للمكتملة تلقائيًا.',tabCust:'العملاء',custN:'عميل',ships:'عدد الشحنات',pos:'أوامر التوريد',lastShip:'آخر شحنة',totals:'الإجمالي',cNameReq:'اكتب اسم العميل',autoDone:'تسليم كامل تلقائي',autoDoneMsg:'تم تسليم الشحنة بالكامل ونُقلت للمكتملة',editCust:'تعديل بيانات العميل',custNote:'التعديل بيتطبق على كل شحنات العميل.',
 dueDate:'موعد التسليم المتفق عليه',urgent:'عاجل',lateBy:'متأخرة',dayU:'يوم',leftD:'باقي',todayW:'اليوم',qtyReq:'اكتب كمية أكبر من صفر',
 tabAlerts:'التنبيهات',noAlerts:'مفيش تنبيهات حاليًا ✅',alLate:'شحنات متأخرة عن موعدها',alSoon:'مواعيد قريبة',alLag:'أجزاء متأخرة عن باقي أجزاء الصنف',alLow:'مخزون تحت الحد الأدنى',lagging:'متأخر',
 plan:'خطة التصنيع',planOnly:'اللي محتاج تصنيع بس',planNote:'بتجمع المتبقي من كل الشحنات قيد التنفيذ لكل صنف وجزء، وبتطرح المخزن مرة واحدة على المجموع.',planShips:'الشحنات',planDue:'أقرب موعد',planRem:'المتبقي (كل الشحنات)',planAllOk:'المخزن مغطي كل المتبقي ✅',
@@ -453,10 +566,10 @@ permSet:'الأذونات',permNote:'الأذونات بتتطلب من المت
 itemsOpt:'الأصناف اختيارية: تقدر تحفظ الشحنة بالمرفقات بس وتضيف الأصناف بعدين من «تعديل».',impItems:'استيراد أصناف من Excel / CSV',impOk:'تم استيراد',impSkip:'صف اتخطى',impRev:'راجع الأصناف وخانة «قاعدة» قبل الحفظ',impNone:'مش لاقي أصناف في الملف (لازم عمود بالعدد/الكمية)',impErr:'تعذّرت قراءة الملف (المدعوم: xlsx و csv)',noItemsYet:'الأصناف لم تُضف بعد',startNoItems:'أضف الأصناف الأول (تعديل) قبل بدء التنفيذ',nameReq:'اكتب اسم العميل',itemQtyReq:'كل صنف لازم يكون له عدد أكبر من صفر (أو احذف الصف الفاضي)',
 shipTitle:'عنوان الشحنة',shipTitlePh:'مثال: مشروع ١٠ عمارات',
 cfmOk:'تأكيد',updT:'الإصدار والتحديثات',updChk:'فحص التحديثات',updRepo:'مستودع التحديثات على GitHub (المالك/الاسم)',updRepoNote:'مثال: mohammed/delta-imo — لازم يكون المستودع عام (Public) عشان البرنامج يقرا الإصدارات',updAuto:'فحص تلقائي عند فتح البرنامج (كل 6 ساعات)',updLogB:'سجل الإصدارات (ما الجديد)',updLogT:'سجل التحديثات',updNone:'لسه ما اتعملش فحص',updNoRepo:'اكتب اسم المستودع الأول',updChecking:'جاري الفحص…',updLatest:'أنت على أحدث إصدار',updNew:'يوجد تحديث جديد',updDown:'⬇ تنزيل التحديث',updLater:'لاحقًا',updNotes:'ما الجديد',updOffline:'تعذّر الاتصال بالإنترنت',updNoRel:'لا توجد إصدارات منشورة في المستودع (أو المستودع خاص)',updErr:'تعذّر الفحص',updLast:'آخر فحص',updInstalled:'تم التحديث إلى الإصدار',updFound:'تم العثور على إصدار',updChkd:'تم الفحص',updBanner:'تحديث جديد متاح',updHowAndroid:'بعد التنزيل افتح الملف واضغط «تثبيت» (لو طلب السماح بالتثبيت من هذا المصدر فوافق). بياناتك بتفضل زي ما هي.',updHowWin:'بعد التنزيل شغّل الملف ليثبّت فوق النسخة الحالية. بياناتك بتفضل زي ما هي.',updHowWeb:'افتح صفحة الإصدار وحمّل الملف الجديد.',updCur:'الحالي',
-prodSearch:'ابحث عن منتج بالاسم أو الكود',prodNone:'لا توجد نتائج',prodDims:'المقاس (كما في الاسم)',prodPhotos:'صور المنتج',prodNoPhoto:'لا توجد صور بعد. أضف صورة من الكاميرا أو الجهاز.',prodStock:'المخزون',prodNoStock:'لا يوجد مخزون مسجّل لهذا الصنف',prodShips:'الشحنات التي بها هذا الصنف',prodNoShips:'لم يُدرج في أي شحنة بعد',prodReq:'المطلوب',prodMade:'خرج للتركيب (مجموعات كاملة)',prodDeliv:'تم تسليمه',prodRej:'المرفوض والهالك',prodStockFull:'منتج كامل بالمخزن',prodTotReq:'مطلوب في الشحنات النشطة',prodOpenSheet:'فتح الشيت',prodDelPhoto:'حذف الصورة',prio:'الأهمية',pNormal:'عادية',pMedium:'متوسطة',pUrgent:'عاجلة',startNeed:'المطلوب تصنيعه فعلًا بعد خصم المخزون',startAllCovered:'المخزون يغطي كل المطلوب',startNoInv:'لا يوجد مخزون مسجل، سيتم تصنيع كل الكميات',startGo:'بدء التنفيذ',chkCoverCol:'يغطيه المخزون',newFolder:'مجلد جديد',folderName:'اسم المجلد',rename:'إعادة تسمية',color:'اللون',cut:'قص',paste:'لصق هنا',moveTo:'نقل إلى...',noFolder:'خارج المجلدات',delFolder:'حذف المجلد',delFolderAsk:'حذف هذا المجلد؟ الشحنات بداخله ستعود للقائمة الرئيسية.',clipNote:'تم القص. افتح المكان المطلوب واضغط «لصق هنا».',open:'فتح',copyCode:'نسخ الكود',copied:'تم النسخ',folderEmpty:'المجلد فارغ في هذه القائمة',newName:'الاسم الجديد',ctxWa:'واتساب للعميل',ctxCall:'اتصال',refresh:'تحديث',goHome:'الرئيسية',lockIt:'قفل البرنامج',ctxFill:'ملء المتبقي',ctxClear:'مسح الخانة',pickColor:'اختر اللون',defColor:'بدون لون',ok2:'موافق',setPrio:'تغيير الأهمية',itemsN2:'صنف',rtFont:'الخط',rtSize:'الحجم',rtColor:'لون الخط',rtHi:'تمييز',rtBul:'تنقيط',rtNum:'ترقيم',rtClear:'مسح التنسيق',typeHere:'اكتب هنا...',cStatus:'الحالة',csActive:'نشط وشغال',csIdle:'خامل',csAuto:'تلقائي',csManual:'تحديد يدوي',csDaysIdle:'بدون طلبات منذ',daysW:'يوم',csOpenN:'شحنات غير مكتملة',followUp:'المتابعة والتواصل',nextFollow:'موعد المتابعة القادم',addFollow:'+ تسجيل تواصل',fType:'نوع التواصل',fCall:'📞 اتصال',fVisit:'🤝 زيارة',fWa:'💬 واتساب',fOther:'📝 أخرى',fNote:'ملاحظة التواصل',noFollow:'لا يوجد تواصل مسجل بعد',custNotes:'ملاحظات عن العميل',saveNotes:'حفظ الملاحظات',notesSaved:'تم حفظ الملاحظات',followDue:'متابعة مستحقة',alFollow:'عملاء مطلوب متابعتهم',stmt:'كشف حساب',stmtTitle:'كشف حساب العميل (الشحنات غير المكتملة فقط)',stmtNone:'لا توجد شحنات غير مكتملة لهذا العميل ✅',stmtTot:'إجمالي المتبقي',stmtWa:'إرسال واتساب',stmtPrint:'طباعة',stmtCsv:'تصدير CSV',idleDaysL:'اعتبار العميل خاملًا بعد (يوم)',waDeliv:'رسالة تسليم واتساب',waDelivNone:'لا توجد كميات في هذه التسليمة',delFollow:'حذف هذا التواصل؟',allSt:'كل الحالات',ctxStmt:'كشف حساب العميل',ctxCust:'ملف العميل',lastAct:'آخر نشاط',tabRep:'التقارير',rpDay:'يومي',rpWeek:'أسبوعي',rpMonth:'شهري',rpYear:'سنوي',rpProd:'الإنتاج',rpPieces:'قطعة',rpAvgWd:'متوسط الإنتاج / يوم عمل',rpAvgCd:'متوسط / يوم تقويمي',rpPeak:'أعلى يوم إنتاج',rpWorkDays:'أيام العمل الفعلية',rpDelivered:'المُسلَّم',rpDelivN:'عدد التسليمات',rpRejects:'المرفوض والهالك',rpRejRate:'نسبة الهالك',rpNewS:'شحنات جديدة',rpStartS:'شحنات بدأ تنفيذها',rpDoneS:'شحنات اكتملت',rpActiveS:'شحنات قيد التنفيذ الآن',rpUrgentS:'عاجلة (جديدة)',rpNewC:'عملاء جدد',rpProdOver:'الإنتاج على مدار الفترة',rpDelivOver:'التسليم على مدار الفترة',rpPartDaily:'الإنتاج اليومي لكل جزء',rpBottle:'تحليل الأجزاء (مكان الاختناق)',rpBottleMsg:'أبطأ جزء في هذه الفترة',rpVsTop:'مقابل أعلى جزء',rpPartTotals:'إجمالي الإنتاج لكل جزء',rpBacklog:'المتبقي للتصنيع حسب الجزء (الشحنات النشطة)',rpBacklogMax:'أكبر متبقي',rpRejReason:'المرفوض حسب السبب',rpRejPart:'المرفوض حسب الجزء',rpRejItem:'أكثر الأصناف رفضًا',rpTopItems:'أكثر الأصناف إنتاجًا',rpTopCust:'أكثر العملاء استلامًا',rpTopShips:'أكثر الشحنات إنتاجًا',rpForecast:'التوقع',rpFcMsg:'المتبقي للتصنيع في الشحنات النشطة',rpFcDays:'يوم عمل تقريبًا بمتوسط آخر 14 يوم',rpFcNone:'لا يوجد إنتاج حديث للتوقع',rpVsPrev:'مقارنة بالفترة السابقة',rpStock:'المخزون',rpLowN:'أصناف تحت الحد الأدنى',rpFullUnits:'منتج كامل بالمخزن',rpNoData:'لا توجد بيانات في هذه الفترة',rpToday:'اليوم',rpPartSplit:'توزيع الإنتاج على الأجزاء',csvReport:'تصدير CSV',rpFrom:'من',rpTo:'إلى',rpNone:'لا يوجد',rpLast:'آخر',bkTitle:'النسخ الاحتياطي',bkMode:'نمط النسخ',bkManual:'يدوي (مع تذكيرات)',bkAuto:'تلقائي',bkLight:'نسخة سريعة (البيانات)',bkFull:'نسخة كاملة (بالصور والمرفقات)',bkImport:'استرجاع نسخة',bkLast:'آخر نسخة',bkNever:'لم تؤخذ نسخة بعد',bkRem:'التذكيرات',bkAddRem:'+ إضافة تذكير',bkDaily:'يوميًا',bkWeekly:'أسبوعيًا',bkMonthly:'شهريًا',bkAt:'الساعة',bkDay:'اليوم',bkDom:'يوم من الشهر',bkNotifPerm:'السماح بإشعارات التذكير',bkRemNote:'التذكيرات تظهر داخل البرنامج وبإشعار. في نسخة الموبايل تُجدول إشعارات من النظام حتى والبرنامج مغلق. في المتصفح/الويندوز تعمل والبرنامج مفتوح فقط.',bkAutoNote:'في النمط التلقائي يحتفظ البرنامج بنسخ دورية داخلية (آخر 7) ويحاول حفظ ملف في مجلد المستندات على الموبايل. التذكيرات تتوقف في هذا النمط.',bkAutoEvery:'كل (ساعة)',bkSnaps:'النسخ الداخلية',bkNoSnaps:'لا توجد نسخ داخلية بعد',bkRestore:'استرجاع',bkDownload:'تنزيل',bkDue:'حان وقت النسخة الاحتياطية',bkOverdue:'آخر نسخة كانت قبل',bkNow:'نسخة الآن',bkSnooze:'بعد 30 دقيقة',bkAskRestore:'استرجاع هذه النسخة سيستبدل البيانات الحالية. متابعة؟',bkBusy:'جاري تجهيز النسخة...',bkDone:'تم حفظ النسخة',bkTestN:'تجربة إشعار',bkDelRem:'حذف',scan:'مسح باركود/QR',scanHint:'وجّه الكاميرا نحو الباركود أو QR',scanNoCam:'تعذر تشغيل الكاميرا. تأكد من الإذن، أو اكتب الكود يدويًا.',scanManual:'أو اكتب الكود',scanOk:'استخدام',scanLoading:'جاري تجهيز القارئ...',syTitle:'المزامنة اللحظية بين الأجهزة',syOff:'غير مفعلة',syConn:'جاري الاتصال...',syOn:'متصل · لحظي',syOffline:'لا يوجد اتصال (التعديلات محفوظة وستُرسل تلقائيًا)',syAuthNeed:'سجّل الدخول للمزامنة',syEmail:'البريد الإلكتروني',syPass:'كلمة المرور',syInvite:'كود الدعوة (لو الحساب جديد وفيه بيانات بالفعل)',syLogin:'تسجيل الدخول',syRegister:'إنشاء حساب',syLogout:'تسجيل الخروج',syNow:'مزامنة الآن',syPending:'تعديلات في الانتظار',syLat:'زمن الإرسال',syLast:'آخر مزامنة',syRole:'الصلاحية',syAdmin:'مدير',syEditor:'محرر',syInviteCode:'كود دعوة الزملاء',syRenew:'كود جديد',syMembers:'الأعضاء',syConfirmMail:'تم إنشاء الحساب. لو وصلتك رسالة تأكيد على البريد اضغط الرابط ثم سجّل الدخول.',syBadLogin:'بيانات الدخول غير صحيحة',syErr:'تعذر الاتصال بالخادم',syLinkAsk:'يوجد بيانات على السحابة وعلى هذا الجهاز. اختر:',syMerge:'دمج (عند التعارض بيانات السحابة تغلب)',syReplace:'استبدال بيانات هذا الجهاز ببيانات السحابة',syUpload:'رفع بيانات هذا الجهاز فقط',syAdv:'إعدادات متقدمة',syUrl:'رابط الخادم',syKey:'مفتاح النشر (publishable)',syNote:'تُزامن الشحنات والمخزون والعملاء والملاحظات والسجل. الصور والمرفقات تبقى على كل جهاز ولا تُزامن. أكواد الشحنات قد تتكرر لو أُنشئت شحنتان في نفس اللحظة بدون اتصال.',syMassDel:'سيتم حذف عدد كبير من السجلات على كل الأجهزة. هل أنت متأكد؟',syRestoreWarn:'هذا الجهاز مربوط بالمزامنة: الاسترجاع سيُنشر على كل الأجهزة ويحذف ما ليس في النسخة. متابعة؟',syEnable:'تفعيل المزامنة',syDisable:'إيقاف المزامنة',syInvalidInv:'كود الدعوة غير صحيح',attDocs:'مستندات وصور (أمر التوريد وغيره)',shootPo:'تصوير أمر التوريد'
+prodSearch:'ابحث عن منتج بالاسم أو الكود',prodNone:'لا توجد نتائج',prodDims:'المقاس (كما في الاسم)',prodPhotos:'صور المنتج',prodNoPhoto:'لا توجد صور بعد. أضف صورة من الكاميرا أو الجهاز.',prodStock:'المخزون',prodNoStock:'لا يوجد مخزون مسجّل لهذا الصنف',prodShips:'الشحنات التي بها هذا الصنف',prodNoShips:'لم يُدرج في أي شحنة بعد',prodReq:'المطلوب',prodMade:'خرج للتركيب (مجموعات كاملة)',prodDeliv:'تم تسليمه',prodRej:'المرفوض والهالك',prodStockFull:'منتج كامل بالمخزن',prodTotReq:'مطلوب في الشحنات النشطة',prodOpenSheet:'فتح الشيت',prodDelPhoto:'حذف الصورة',prio:'الأهمية',pNormal:'عادية',pMedium:'متوسطة',pUrgent:'عاجلة',startNeed:'المطلوب تصنيعه فعلًا بعد خصم المخزون',startAllCovered:'المخزون يغطي كل المطلوب',startNoInv:'لا يوجد مخزون مسجل، سيتم تصنيع كل الكميات',startGo:'بدء التنفيذ',chkCoverCol:'يغطيه المخزون',newFolder:'مجلد جديد',folderName:'اسم المجلد',rename:'إعادة تسمية',color:'اللون',cut:'قص',paste:'لصق هنا',moveTo:'نقل إلى...',noFolder:'خارج المجلدات',delFolder:'حذف المجلد',delFolderAsk:'حذف هذا المجلد؟ الشحنات بداخله ستعود للقائمة الرئيسية.',clipNote:'تم القص. افتح المكان المطلوب واضغط «لصق هنا».',open:'فتح',copyCode:'نسخ الكود',copied:'تم النسخ',folderEmpty:'المجلد فارغ في هذه القائمة',newName:'الاسم الجديد',ctxWa:'واتساب للعميل',ctxCall:'اتصال',refresh:'تحديث',goHome:'الرئيسية',lockIt:'قفل البرنامج',ctxFill:'ملء المتبقي',ctxClear:'مسح الخانة',pickColor:'اختر اللون',defColor:'بدون لون',ok2:'موافق',setPrio:'تغيير الأهمية',itemsN2:'صنف',rtFont:'الخط',rtSize:'الحجم',rtColor:'لون الخط',rtHi:'تمييز',rtBul:'تنقيط',rtNum:'ترقيم',rtClear:'مسح التنسيق',typeHere:'اكتب هنا...',cStatus:'الحالة',csActive:'نشط وشغال',csIdle:'خامل',csAuto:'تلقائي',csManual:'تحديد يدوي',csDaysIdle:'بدون طلبات منذ',daysW:'يوم',csOpenN:'شحنات غير مكتملة',followUp:'المتابعة والتواصل',nextFollow:'موعد المتابعة القادم',addFollow:'+ تسجيل تواصل',fType:'نوع التواصل',fCall:'📞 اتصال',fVisit:'🤝 زيارة',fWa:'💬 واتساب',fOther:'📝 أخرى',fNote:'ملاحظة التواصل',noFollow:'لا يوجد تواصل مسجل بعد',custNotes:'ملاحظات عن العميل',saveNotes:'حفظ الملاحظات',notesSaved:'تم حفظ الملاحظات',followDue:'متابعة مستحقة',alFollow:'عملاء مطلوب متابعتهم',stmt:'كشف حساب',stmtTitle:'كشف حساب العميل (الشحنات غير المكتملة فقط)',stmtNone:'لا توجد شحنات غير مكتملة لهذا العميل ✅',stmtTot:'إجمالي المتبقي',stmtWa:'إرسال واتساب',stmtPrint:'طباعة',stmtCsv:'تصدير CSV',idleDaysL:'اعتبار العميل خاملًا بعد (يوم)',waDeliv:'رسالة تسليم واتساب',waDelivNone:'لا توجد كميات في هذه التسليمة',delFollow:'حذف هذا التواصل؟',allSt:'كل الحالات',ctxStmt:'كشف حساب العميل',ctxCust:'ملف العميل',lastAct:'آخر نشاط',tabRep:'التقارير',rpDay:'يومي',rpWeek:'أسبوعي',rpMonth:'شهري',rpYear:'سنوي',rpProd:'الإنتاج',rpPieces:'قطعة',rpAvgWd:'متوسط الإنتاج / يوم عمل',rpAvgCd:'متوسط / يوم تقويمي',rpPeak:'أعلى يوم إنتاج',rpWorkDays:'أيام العمل الفعلية',rpDelivered:'المُسلَّم',rpDelivN:'عدد التسليمات',rpRejects:'المرفوض والهالك',rpRejRate:'نسبة الهالك',rpNewS:'شحنات جديدة',rpStartS:'شحنات بدأ تنفيذها',rpDoneS:'شحنات اكتملت',rpActiveS:'شحنات قيد التنفيذ الآن',rpUrgentS:'عاجلة (جديدة)',rpNewC:'عملاء جدد',rpProdOver:'الإنتاج على مدار الفترة',rpDelivOver:'التسليم على مدار الفترة',rpPartDaily:'الإنتاج اليومي لكل جزء',rpBottle:'تحليل الأجزاء (مكان الاختناق)',rpBottleMsg:'أبطأ جزء في هذه الفترة',rpVsTop:'مقابل أعلى جزء',rpPartTotals:'إجمالي الإنتاج لكل جزء',rpBacklog:'المتبقي للتصنيع حسب الجزء (الشحنات النشطة)',rpBacklogMax:'أكبر متبقي',rpRejReason:'المرفوض حسب السبب',rpRejPart:'المرفوض حسب الجزء',rpRejItem:'أكثر الأصناف رفضًا',rpTopItems:'أكثر الأصناف إنتاجًا',rpTopCust:'أكثر العملاء استلامًا',rpTopShips:'أكثر الشحنات إنتاجًا',rpForecast:'التوقع',rpFcMsg:'المتبقي للتصنيع في الشحنات النشطة',rpFcDays:'يوم عمل تقريبًا بمتوسط آخر 14 يوم',rpFcNone:'لا يوجد إنتاج حديث للتوقع',rpVsPrev:'مقارنة بالفترة السابقة',rpStock:'المخزون',rpLowN:'أصناف تحت الحد الأدنى',rpFullUnits:'منتج كامل بالمخزن',rpNoData:'لا توجد بيانات في هذه الفترة',rpToday:'اليوم',rpPartSplit:'توزيع الإنتاج على الأجزاء',csvReport:'تصدير CSV',rpFrom:'من',rpTo:'إلى',rpNone:'لا يوجد',rpLast:'آخر',bkTitle:'النسخ الاحتياطي',bkMode:'نمط النسخ',bkManual:'يدوي (مع تذكيرات)',bkAuto:'تلقائي',bkLight:'نسخة سريعة (البيانات)',bkFull:'نسخة كاملة (بالصور والمرفقات)',bkImport:'استرجاع نسخة',bkLast:'آخر نسخة',bkNever:'لم تؤخذ نسخة بعد',bkRem:'التذكيرات',bkAddRem:'+ إضافة تذكير',bkDaily:'يوميًا',bkWeekly:'أسبوعيًا',bkMonthly:'شهريًا',bkAt:'الساعة',bkDay:'اليوم',bkDom:'يوم من الشهر',bkNotifPerm:'السماح بإشعارات التذكير',bkRemNote:'التذكيرات تظهر داخل البرنامج وبإشعار. في نسخة الموبايل تُجدول إشعارات من النظام حتى والبرنامج مغلق. في المتصفح/الويندوز تعمل والبرنامج مفتوح فقط.',bkAutoNote:'في النمط التلقائي يحتفظ البرنامج بنسخ دورية داخلية (آخر 7) ويحاول حفظ ملف في مجلد المستندات على الموبايل. التذكيرات تتوقف في هذا النمط.',bkAutoEvery:'كل (ساعة)',bkSnaps:'النسخ الداخلية',bkNoSnaps:'لا توجد نسخ داخلية بعد',bkRestore:'استرجاع',bkDownload:'تنزيل',bkDue:'حان وقت النسخة الاحتياطية',bkOverdue:'آخر نسخة كانت قبل',bkNow:'نسخة الآن',bkSnooze:'بعد 30 دقيقة',bkAskRestore:'استرجاع هذه النسخة سيستبدل البيانات الحالية. متابعة؟',bkBusy:'جاري تجهيز النسخة...',bkDone:'تم حفظ النسخة',bkTestN:'تجربة إشعار',bkDelRem:'حذف',scan:'مسح باركود/QR',scanHint:'وجّه الكاميرا نحو الباركود أو QR',scanNoCam:'تعذر تشغيل الكاميرا. تأكد من الإذن، أو اكتب الكود يدويًا.',scanManual:'أو اكتب الكود',scanOk:'استخدام',scanLoading:'جاري تجهيز القارئ...',syTitle:'المزامنة اللحظية بين الأجهزة',syOff:'غير مفعلة',syConn:'جاري الاتصال...',syOn:'متصل · لحظي',syOffline:'لا يوجد اتصال (التعديلات محفوظة وستُرسل تلقائيًا)',syAuthNeed:'سجّل الدخول للمزامنة',syEmail:'البريد الإلكتروني',syPass:'كلمة المرور',syInvite:'كود الدعوة (لو الحساب جديد وفيه بيانات بالفعل)',syLogin:'تسجيل الدخول',syRegister:'إنشاء حساب',syLogout:'تسجيل الخروج',syNow:'مزامنة الآن',syPending:'تعديلات في الانتظار',syLat:'زمن الإرسال',syLast:'آخر مزامنة',syRole:'الصلاحية',syAdmin:'مدير',syEditor:'محرر',syInviteCode:'كود دعوة الزملاء',syRenew:'كود جديد',syMembers:'الأعضاء',syConfirmMail:'تم إنشاء الحساب. لو وصلتك رسالة تأكيد على البريد اضغط الرابط ثم سجّل الدخول.',syBadLogin:'بيانات الدخول غير صحيحة',syErr:'تعذر الاتصال بالخادم',syLinkAsk:'يوجد بيانات على السحابة وعلى هذا الجهاز. اختر:',syMerge:'دمج (عند التعارض بيانات السحابة تغلب)',syReplace:'استبدال بيانات هذا الجهاز ببيانات السحابة',syUpload:'رفع بيانات هذا الجهاز فقط',syAdv:'إعدادات متقدمة',syUrl:'رابط الخادم',syKey:'مفتاح النشر (publishable)',syNote:'تُزامن الشحنات والمخزون والعملاء والملاحظات والسجل. الصور والمرفقات تبقى على كل جهاز ولا تُزامن. أكواد الشحنات قد تتكرر لو أُنشئت شحنتان في نفس اللحظة بدون اتصال.',syMassDel:'سيتم حذف عدد كبير من السجلات على كل الأجهزة. هل أنت متأكد؟',syRestoreWarn:'هذا الجهاز مربوط بالمزامنة: الاسترجاع سيُنشر على كل الأجهزة ويحذف ما ليس في النسخة. متابعة؟',syEnable:'تفعيل المزامنة',syDisable:'إيقاف المزامنة',syInvalidInv:'كود الدعوة غير صحيح',st1:'جرد المخزن',st2:'خطة التصنيع والإنتاج',st3:'المنتج التام',place:'المكان',hasQty:'العدد الموجود',fullProd:'المنتج التام',ordQty:'كمية أمر التوريد',needMake:'المطلوب تصنيعه',confirmSt1:'✅ تأكيد انتهاء المرحلة والانتقال للتصنيع',st1Done:'تم تأكيد جرد المخزن',st1Hint:'سجّل الأعداد الموجودة فعلًا في المخزنين. المطلوب تصنيعه = كمية أمر التوريد − المنتج التام − الموجود من الجزء. وبعد التأكيد تُفتح مرحلة خطة التصنيع.',fillInv:'📦 تعبئة من جرد المخزن العام',fillInvAsk:'تعبئة الأعداد من جرد المخزن العام؟ ستحل محل الأعداد المسجلة هنا.',confirmAsk:'تأكيد انتهاء جرد المخزن؟ ستُحسب الكميات المطلوب تصنيعها وتُفتح خطة التصنيع.',stLocked:'أكّد مرحلة جرد المخزن أولًا',madeDeliv:'إجمالي ما تم تصنيعه وتسليمه لقسم التركيب',availInst:'متاح للتركيب',readyFull:'منتج تام (الجاهز للتسليم)',leftN:'العدد المتبقي',st3Hint:'سجّل هنا ما جهّزه قسم التركيب كمنتج تام جاهز للتسليم. أي كمية جاهزة تظهر تلقائيًا في «الشحن والتصدير» ليتم شحنها على دفعات.',readyShip:'جاهز للشحن',readyAvail:'متاح للشحن',readyToast:'تم تجهيز نسخة من الشيت في «الشحن والتصدير»',ev_stage1:'تأكيد جرد المخزن',nothingShip:'لا توجد شحنات جاهزة للتسليم بعد. تظهر هنا بمجرد تسجيل منتج تام في مرحلة «المنتج التام».',attDocs:'مستندات وصور (أمر التوريد وغيره)',shootPo:'تصوير أمر التوريد'
 },en:{
 company:'Delta Imo',sub:'Electrical Industries',app:'Shipments & Production Manager',skip:'Tap to skip',
-tabNew:'New',tabProg:'In progress',tabDone:'Completed',tabLog:'Log',tabSet:'Settings',
+tabNew:'New',tabProg:'In progress',tabDone:'Completed shipments',tabLog:'Log',tabSet:'Settings',
 hello:'Hello',lock:'Lock',setupT:'First-time setup',setupH:'Choose a password',username:'Username',password:'Password',confirmPw:'Confirm password',
 create:'Create & start',login:'Sign in',bioLogin:'Sign in with fingerprint',wrongPw:'Wrong password',pwShort:'Password must be at least 4 characters',pwMis:'Passwords do not match',nameReq:'Enter a username',
 bioNone:'Fingerprint is not enabled. Enable it in Settings after signing in.',bioUnsup:'Fingerprint is unavailable here. Open the app from an HTTPS link or as an installed app.',bioFail:'Fingerprint check failed',bioOn:'Fingerprint enabled',bioOff:'Fingerprint disabled',bioEnable:'Enable fingerprint',bioDisable:'Disable fingerprint',
@@ -482,7 +595,7 @@ home:'Home',logShips:'Shipments',logDays:'Daily log',from:'From',to:'To',noDays:
 docs:'Notes & attachments',tNotes:'Notes',tFiles:'Attachments',addNote:'Add note',noteHint:'Write a note about the shipment at its current stage...',noNotes:'No notes',noFiles:'No attachments',genNote:'Note at creation',
 upFile:'Add file / photo / audio',camera:'Camera',rec:'Record audio',recStop:'Stop recording',tooBig:'File larger than 25MB:',recUnsup:'Recording is unavailable here',recFail:'Could not access the microphone',delFileAsk:'Delete this attachment?',delNoteAsk:'Delete this note?',
 ev_created:'Shipment created',ev_started:'Execution started',ev_done:'Shipment completed',ev_reopen:'Reopened',ev_note:'Note',ev_file:'Attachment',ev_cycle:'Cycle',ev_deliv:'Delivery',
-tabDeliv:'Export & Delivery',openDeliv:'Delivery table',delivery:'Delivery',addDeliv:'+ New delivery',rmDeliv:'Remove last delivery',rmDelivAsk:'The last delivery has quantities. Remove it?',delivTotal:'Total delivered',delivCycTotal:'Delivery total',sumDeliv:'Delivered',noDeliv:'No shipments waiting for delivery. In-progress shipments with undelivered quantities appear here; fully delivered ones move to Completed automatically.',tabCust:'Customers',custN:'customers',ships:'Shipments',pos:'Supply orders',lastShip:'Last shipment',totals:'Total',cNameReq:'Enter the customer name',autoDone:'Fully delivered (auto)',autoDoneMsg:'Shipment fully delivered and moved to Completed',editCust:'Edit customer data',custNote:'Changes apply to all of this customer\'s shipments.',
+tabDeliv:'Shipping & Export',openDeliv:'Delivery table',delivery:'Delivery',addDeliv:'+ New delivery',rmDeliv:'Remove last delivery',rmDelivAsk:'The last delivery has quantities. Remove it?',delivTotal:'Total delivered',delivCycTotal:'Delivery total',sumDeliv:'Delivered',noDeliv:'No shipments waiting for delivery. In-progress shipments with undelivered quantities appear here; fully delivered ones move to Completed automatically.',tabCust:'Customers',custN:'customers',ships:'Shipments',pos:'Supply orders',lastShip:'Last shipment',totals:'Total',cNameReq:'Enter the customer name',autoDone:'Fully delivered (auto)',autoDoneMsg:'Shipment fully delivered and moved to Completed',editCust:'Edit customer data',custNote:'Changes apply to all of this customer\'s shipments.',
 dueDate:'Agreed delivery date',urgent:'Urgent',lateBy:'Overdue',dayU:'d',leftD:'in',todayW:'Today',qtyReq:'Enter a quantity above zero',
 tabAlerts:'Alerts',noAlerts:'No alerts right now ✅',alLate:'Overdue shipments',alSoon:'Due soon',alLag:'Parts lagging behind the rest of the item',alLow:'Stock below minimum',lagging:'Lagging',
 plan:'Production plan',planOnly:'Only what needs manufacturing',planNote:'Sums the remaining quantities of all in-progress shipments per item and part, and subtracts stock once from the total.',planShips:'Shipments',planDue:'Nearest due',planRem:'Remaining (all shipments)',planAllOk:'Stock covers everything remaining ✅',
@@ -496,16 +609,16 @@ permSet:'Permissions',permNote:'Permissions are granted by the browser or app an
 itemsOpt:'Items are optional: save the shipment with attachments only and add items later via Edit.',impItems:'Import items from Excel / CSV',impOk:'Imported',impSkip:'rows skipped',impRev:'Review items and the Base box before saving',impNone:'No items found in the file (a qty column is required)',impErr:'Could not read the file (supported: xlsx, csv)',noItemsYet:'Items not added yet',startNoItems:'Add items first (Edit) before starting',nameReq:'Enter customer name',itemQtyReq:'Every item needs a quantity above zero (or delete the empty row)',
 shipTitle:'Shipment title',shipTitlePh:'e.g. 10-building project',
 cfmOk:'Confirm',updT:'Version & updates',updChk:'Check for updates',updRepo:'GitHub updates repository (owner/name)',updRepoNote:'e.g. mohammed/delta-imo — the repository must be Public so the app can read releases',updAuto:'Check automatically on open (every 6 hours)',updLogB:'Version history (what is new)',updLogT:'Update log',updNone:'Not checked yet',updNoRepo:'Enter the repository name first',updChecking:'Checking…',updLatest:'You are on the latest version',updNew:'A new update is available',updDown:'⬇ Download update',updLater:'Later',updNotes:'What is new',updOffline:'Could not reach the internet',updNoRel:'No releases published in the repository (or it is private)',updErr:'Check failed',updLast:'Last check',updInstalled:'Updated to version',updFound:'Found version',updChkd:'Checked',updBanner:'New update available',updHowAndroid:'After downloading, open the file and tap Install (allow installs from this source if asked). Your data stays.',updHowWin:'After downloading, run the file to install over the current version. Your data stays.',updHowWeb:'Open the release page and download the new file.',updCur:'Current',
-prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Size (as in name)',prodPhotos:'Product photos',prodNoPhoto:'No photos yet. Add one from the camera or your device.',prodStock:'Stock',prodNoStock:'No stock recorded for this item',prodShips:'Shipments containing this item',prodNoShips:'Not in any shipment yet',prodReq:'Required',prodMade:'Released (complete sets)',prodDeliv:'Delivered',prodRej:'Rejects & scrap',prodStockFull:'Complete units in stock',prodTotReq:'Required in active shipments',prodOpenSheet:'Open sheet',prodDelPhoto:'Delete photo',prio:'Priority',pNormal:'Normal',pMedium:'Medium',pUrgent:'Urgent',startNeed:'Actually needs manufacturing after stock',startAllCovered:'Stock covers everything required',startNoInv:'No stock recorded, everything will be manufactured',startGo:'Start',chkCoverCol:'Covered by stock',newFolder:'New folder',folderName:'Folder name',rename:'Rename',color:'Color',cut:'Cut',paste:'Paste here',moveTo:'Move to...',noFolder:'Outside folders',delFolder:'Delete folder',delFolderAsk:'Delete this folder? Shipments inside return to the main list.',clipNote:'Cut. Open the target place and press "Paste here".',open:'Open',copyCode:'Copy code',copied:'Copied',folderEmpty:'Folder is empty in this list',newName:'New name',ctxWa:'WhatsApp customer',ctxCall:'Call',refresh:'Refresh',goHome:'Home',lockIt:'Lock app',ctxFill:'Fill remaining',ctxClear:'Clear cell',pickColor:'Pick a color',defColor:'No color',ok2:'OK',setPrio:'Change priority',itemsN2:'items',rtFont:'Font',rtSize:'Size',rtColor:'Text color',rtHi:'Highlight',rtBul:'Bullets',rtNum:'Numbering',rtClear:'Clear formatting',typeHere:'Type here...',cStatus:'Status',csActive:'Active',csIdle:'Idle',csAuto:'Auto',csManual:'Set manually',csDaysIdle:'No orders for',daysW:'days',csOpenN:'Open shipments',followUp:'Follow-up & contact',nextFollow:'Next follow-up date',addFollow:'+ Log contact',fType:'Contact type',fCall:'📞 Call',fVisit:'🤝 Visit',fWa:'💬 WhatsApp',fOther:'📝 Other',fNote:'Contact note',noFollow:'No contact logged yet',custNotes:'Customer notes',saveNotes:'Save notes',notesSaved:'Notes saved',followDue:'Follow-up due',alFollow:'Customers to follow up',stmt:'Statement',stmtTitle:'Customer statement (incomplete shipments only)',stmtNone:'No incomplete shipments for this customer ✅',stmtTot:'Total remaining',stmtWa:'Send via WhatsApp',stmtPrint:'Print',stmtCsv:'Export CSV',idleDaysL:'Mark customer idle after (days)',waDeliv:'WhatsApp delivery message',waDelivNone:'No quantities in this delivery',delFollow:'Delete this contact entry?',allSt:'All statuses',ctxStmt:'Customer statement',ctxCust:'Customer file',lastAct:'Last activity',tabRep:'Reports',rpDay:'Daily',rpWeek:'Weekly',rpMonth:'Monthly',rpYear:'Yearly',rpProd:'Production',rpPieces:'pcs',rpAvgWd:'Avg production / working day',rpAvgCd:'Avg / calendar day',rpPeak:'Peak production day',rpWorkDays:'Actual working days',rpDelivered:'Delivered',rpDelivN:'Deliveries',rpRejects:'Rejects & scrap',rpRejRate:'Scrap rate',rpNewS:'New shipments',rpStartS:'Shipments started',rpDoneS:'Shipments completed',rpActiveS:'In progress now',rpUrgentS:'Urgent (new)',rpNewC:'New customers',rpProdOver:'Production over the period',rpDelivOver:'Deliveries over the period',rpPartDaily:'Daily production per part',rpBottle:'Part analysis (bottleneck)',rpBottleMsg:'Slowest part this period',rpVsTop:'vs top part',rpPartTotals:'Total production per part',rpBacklog:'Remaining to manufacture by part (active shipments)',rpBacklogMax:'Largest backlog',rpRejReason:'Rejects by reason',rpRejPart:'Rejects by part',rpRejItem:'Most rejected items',rpTopItems:'Top produced items',rpTopCust:'Top customers by deliveries',rpTopShips:'Top shipments by production',rpForecast:'Forecast',rpFcMsg:'Left to manufacture in active shipments',rpFcDays:'working days approx. at the last-14-day average',rpFcNone:'No recent production to forecast from',rpVsPrev:'vs previous period',rpStock:'Stock',rpLowN:'Items below minimum',rpFullUnits:'Complete units in stock',rpNoData:'No data in this period',rpToday:'Today',rpPartSplit:'Production split by part',csvReport:'Export CSV',rpFrom:'From',rpTo:'To',rpNone:'None',rpLast:'Last',bkTitle:'Backup',bkMode:'Backup mode',bkManual:'Manual (with reminders)',bkAuto:'Automatic',bkLight:'Quick backup (data)',bkFull:'Full backup (photos & attachments)',bkImport:'Restore a backup',bkLast:'Last backup',bkNever:'No backup yet',bkRem:'Reminders',bkAddRem:'+ Add reminder',bkDaily:'Daily',bkWeekly:'Weekly',bkMonthly:'Monthly',bkAt:'At',bkDay:'Day',bkDom:'Day of month',bkNotifPerm:'Allow reminder notifications',bkRemNote:'Reminders show inside the app and as a notification. In the mobile app, system notifications are scheduled even when the app is closed. In browser/Windows they work only while the app is open.',bkAutoNote:'In automatic mode the app keeps rotating internal snapshots (last 7) and tries to save a file to the Documents folder on mobile. Reminders are paused in this mode.',bkAutoEvery:'Every (hours)',bkSnaps:'Internal snapshots',bkNoSnaps:'No internal snapshots yet',bkRestore:'Restore',bkDownload:'Download',bkDue:'Time for a backup',bkOverdue:'Last backup was',bkNow:'Back up now',bkSnooze:'In 30 min',bkAskRestore:'Restoring this backup replaces current data. Continue?',bkBusy:'Preparing backup...',bkDone:'Backup saved',bkTestN:'Test notification',bkDelRem:'Delete',scan:'Scan barcode/QR',scanHint:'Point the camera at the barcode or QR',scanNoCam:'Could not start the camera. Check permission, or type the code.',scanManual:'Or type the code',scanOk:'Use',scanLoading:'Preparing scanner...',syTitle:'Realtime sync between devices',syOff:'Off',syConn:'Connecting...',syOn:'Connected · realtime',syOffline:'Offline (changes are saved and will be sent automatically)',syAuthNeed:'Sign in to sync',syEmail:'Email',syPass:'Password',syInvite:'Invite code (if joining an existing workspace)',syLogin:'Sign in',syRegister:'Create account',syLogout:'Sign out',syNow:'Sync now',syPending:'Pending changes',syLat:'Send latency',syLast:'Last sync',syRole:'Role',syAdmin:'Admin',syEditor:'Editor',syInviteCode:'Invite code for teammates',syRenew:'New code',syMembers:'Members',syConfirmMail:'Account created. If you received a confirmation email, click the link then sign in.',syBadLogin:'Wrong email or password',syErr:'Could not reach the server',syLinkAsk:'There is data in the cloud and on this device. Choose:',syMerge:'Merge (cloud wins on conflicts)',syReplace:'Replace this device with cloud data',syUpload:'Upload this device only',syAdv:'Advanced',syUrl:'Server URL',syKey:'Publishable key',syNote:'Shipments, inventory, customers, notes and logs sync. Photos and attachments stay on each device. Shipment codes may repeat if two are created at the same moment offline.',syMassDel:'A large number of records will be deleted on all devices. Are you sure?',syRestoreWarn:'This device is linked to sync: restoring will publish to all devices and delete whatever is not in the backup. Continue?',syEnable:'Enable sync',syDisable:'Turn off sync',syInvalidInv:'Invalid invite code',attDocs:'Documents & photos (supply order etc.)',shootPo:'Photograph supply order'
+prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Size (as in name)',prodPhotos:'Product photos',prodNoPhoto:'No photos yet. Add one from the camera or your device.',prodStock:'Stock',prodNoStock:'No stock recorded for this item',prodShips:'Shipments containing this item',prodNoShips:'Not in any shipment yet',prodReq:'Required',prodMade:'Released (complete sets)',prodDeliv:'Delivered',prodRej:'Rejects & scrap',prodStockFull:'Complete units in stock',prodTotReq:'Required in active shipments',prodOpenSheet:'Open sheet',prodDelPhoto:'Delete photo',prio:'Priority',pNormal:'Normal',pMedium:'Medium',pUrgent:'Urgent',startNeed:'Actually needs manufacturing after stock',startAllCovered:'Stock covers everything required',startNoInv:'No stock recorded, everything will be manufactured',startGo:'Start',chkCoverCol:'Covered by stock',newFolder:'New folder',folderName:'Folder name',rename:'Rename',color:'Color',cut:'Cut',paste:'Paste here',moveTo:'Move to...',noFolder:'Outside folders',delFolder:'Delete folder',delFolderAsk:'Delete this folder? Shipments inside return to the main list.',clipNote:'Cut. Open the target place and press "Paste here".',open:'Open',copyCode:'Copy code',copied:'Copied',folderEmpty:'Folder is empty in this list',newName:'New name',ctxWa:'WhatsApp customer',ctxCall:'Call',refresh:'Refresh',goHome:'Home',lockIt:'Lock app',ctxFill:'Fill remaining',ctxClear:'Clear cell',pickColor:'Pick a color',defColor:'No color',ok2:'OK',setPrio:'Change priority',itemsN2:'items',rtFont:'Font',rtSize:'Size',rtColor:'Text color',rtHi:'Highlight',rtBul:'Bullets',rtNum:'Numbering',rtClear:'Clear formatting',typeHere:'Type here...',cStatus:'Status',csActive:'Active',csIdle:'Idle',csAuto:'Auto',csManual:'Set manually',csDaysIdle:'No orders for',daysW:'days',csOpenN:'Open shipments',followUp:'Follow-up & contact',nextFollow:'Next follow-up date',addFollow:'+ Log contact',fType:'Contact type',fCall:'📞 Call',fVisit:'🤝 Visit',fWa:'💬 WhatsApp',fOther:'📝 Other',fNote:'Contact note',noFollow:'No contact logged yet',custNotes:'Customer notes',saveNotes:'Save notes',notesSaved:'Notes saved',followDue:'Follow-up due',alFollow:'Customers to follow up',stmt:'Statement',stmtTitle:'Customer statement (incomplete shipments only)',stmtNone:'No incomplete shipments for this customer ✅',stmtTot:'Total remaining',stmtWa:'Send via WhatsApp',stmtPrint:'Print',stmtCsv:'Export CSV',idleDaysL:'Mark customer idle after (days)',waDeliv:'WhatsApp delivery message',waDelivNone:'No quantities in this delivery',delFollow:'Delete this contact entry?',allSt:'All statuses',ctxStmt:'Customer statement',ctxCust:'Customer file',lastAct:'Last activity',tabRep:'Reports',rpDay:'Daily',rpWeek:'Weekly',rpMonth:'Monthly',rpYear:'Yearly',rpProd:'Production',rpPieces:'pcs',rpAvgWd:'Avg production / working day',rpAvgCd:'Avg / calendar day',rpPeak:'Peak production day',rpWorkDays:'Actual working days',rpDelivered:'Delivered',rpDelivN:'Deliveries',rpRejects:'Rejects & scrap',rpRejRate:'Scrap rate',rpNewS:'New shipments',rpStartS:'Shipments started',rpDoneS:'Shipments completed',rpActiveS:'In progress now',rpUrgentS:'Urgent (new)',rpNewC:'New customers',rpProdOver:'Production over the period',rpDelivOver:'Deliveries over the period',rpPartDaily:'Daily production per part',rpBottle:'Part analysis (bottleneck)',rpBottleMsg:'Slowest part this period',rpVsTop:'vs top part',rpPartTotals:'Total production per part',rpBacklog:'Remaining to manufacture by part (active shipments)',rpBacklogMax:'Largest backlog',rpRejReason:'Rejects by reason',rpRejPart:'Rejects by part',rpRejItem:'Most rejected items',rpTopItems:'Top produced items',rpTopCust:'Top customers by deliveries',rpTopShips:'Top shipments by production',rpForecast:'Forecast',rpFcMsg:'Left to manufacture in active shipments',rpFcDays:'working days approx. at the last-14-day average',rpFcNone:'No recent production to forecast from',rpVsPrev:'vs previous period',rpStock:'Stock',rpLowN:'Items below minimum',rpFullUnits:'Complete units in stock',rpNoData:'No data in this period',rpToday:'Today',rpPartSplit:'Production split by part',csvReport:'Export CSV',rpFrom:'From',rpTo:'To',rpNone:'None',rpLast:'Last',bkTitle:'Backup',bkMode:'Backup mode',bkManual:'Manual (with reminders)',bkAuto:'Automatic',bkLight:'Quick backup (data)',bkFull:'Full backup (photos & attachments)',bkImport:'Restore a backup',bkLast:'Last backup',bkNever:'No backup yet',bkRem:'Reminders',bkAddRem:'+ Add reminder',bkDaily:'Daily',bkWeekly:'Weekly',bkMonthly:'Monthly',bkAt:'At',bkDay:'Day',bkDom:'Day of month',bkNotifPerm:'Allow reminder notifications',bkRemNote:'Reminders show inside the app and as a notification. In the mobile app, system notifications are scheduled even when the app is closed. In browser/Windows they work only while the app is open.',bkAutoNote:'In automatic mode the app keeps rotating internal snapshots (last 7) and tries to save a file to the Documents folder on mobile. Reminders are paused in this mode.',bkAutoEvery:'Every (hours)',bkSnaps:'Internal snapshots',bkNoSnaps:'No internal snapshots yet',bkRestore:'Restore',bkDownload:'Download',bkDue:'Time for a backup',bkOverdue:'Last backup was',bkNow:'Back up now',bkSnooze:'In 30 min',bkAskRestore:'Restoring this backup replaces current data. Continue?',bkBusy:'Preparing backup...',bkDone:'Backup saved',bkTestN:'Test notification',bkDelRem:'Delete',scan:'Scan barcode/QR',scanHint:'Point the camera at the barcode or QR',scanNoCam:'Could not start the camera. Check permission, or type the code.',scanManual:'Or type the code',scanOk:'Use',scanLoading:'Preparing scanner...',syTitle:'Realtime sync between devices',syOff:'Off',syConn:'Connecting...',syOn:'Connected · realtime',syOffline:'Offline (changes are saved and will be sent automatically)',syAuthNeed:'Sign in to sync',syEmail:'Email',syPass:'Password',syInvite:'Invite code (if joining an existing workspace)',syLogin:'Sign in',syRegister:'Create account',syLogout:'Sign out',syNow:'Sync now',syPending:'Pending changes',syLat:'Send latency',syLast:'Last sync',syRole:'Role',syAdmin:'Admin',syEditor:'Editor',syInviteCode:'Invite code for teammates',syRenew:'New code',syMembers:'Members',syConfirmMail:'Account created. If you received a confirmation email, click the link then sign in.',syBadLogin:'Wrong email or password',syErr:'Could not reach the server',syLinkAsk:'There is data in the cloud and on this device. Choose:',syMerge:'Merge (cloud wins on conflicts)',syReplace:'Replace this device with cloud data',syUpload:'Upload this device only',syAdv:'Advanced',syUrl:'Server URL',syKey:'Publishable key',syNote:'Shipments, inventory, customers, notes and logs sync. Photos and attachments stay on each device. Shipment codes may repeat if two are created at the same moment offline.',syMassDel:'A large number of records will be deleted on all devices. Are you sure?',syRestoreWarn:'This device is linked to sync: restoring will publish to all devices and delete whatever is not in the backup. Continue?',syEnable:'Enable sync',syDisable:'Turn off sync',syInvalidInv:'Invalid invite code',st1:'Stock count',st2:'Manufacturing & production plan',st3:'Finished products',place:'Location',hasQty:'Qty on hand',fullProd:'Finished product',ordQty:'Supply order qty',needMake:'To manufacture',confirmSt1:'✅ Confirm stage done and go to manufacturing',st1Done:'Stock count confirmed',st1Hint:'Enter what is actually in both stores. To manufacture = order qty - finished product - part on hand. After confirming, the manufacturing plan opens.',fillInv:'📦 Fill from general inventory',fillInvAsk:'Fill quantities from the general inventory? It replaces the numbers entered here.',confirmAsk:'Confirm the stock count is finished? Quantities to manufacture will be calculated and the plan opens.',stLocked:'Confirm the stock count first',madeDeliv:'Total made and handed to installation',availInst:'Available to install',readyFull:'Finished (ready to deliver)',leftN:'Remaining',st3Hint:'Record here what installation finished as ready-to-deliver products. Any ready quantity appears automatically in Shipping & Export so it can be shipped in batches.',readyShip:'Ready to ship',readyAvail:'Available to ship',readyToast:'A copy of the sheet is now in Shipping & Export',ev_stage1:'Stock count confirmed',nothingShip:'Nothing is ready to ship yet. Shipments appear here once a finished product is recorded in the Finished products stage.',attDocs:'Documents & photos (supply order etc.)',shootPo:'Photograph supply order'
 }};
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.2.3',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.3.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
-function migrateState(){state.folders=state.folders||[];state.custMeta=state.custMeta||{};state.shipments.forEach(s=>{if(!s.priority)s.priority=s.urgent?'urgent':'normal';s.urgent=s.priority==='urgent'})}
+function migrateState(){state.folders=state.folders||[];state.shipments.forEach(x=>{if(x.status!=='new'&&x.c1===undefined)x.c1=-1;x.items.forEach(it=>{if(x.status!=='new'){const d=(it.deliv||[]).reduce((a,v)=>a+(+v||0),0);if((+it.ready||0)<d)it.ready=d}})});if((state.catVer||0)<2){state.catalog=state.catalog||[];DEFAULT_CATALOG.forEach(c=>{if(!state.catalog.some(x=>x.code===c.code))state.catalog.push({code:c.code,name:c.name})});state.catVer=2}state.custMeta=state.custMeta||{};state.shipments.forEach(s=>{if(!s.priority)s.priority=s.urgent?'urgent':'normal';s.urgent=s.priority==='urgent'})}
 migrateState();
 let logo=null;try{logo=localStorage.getItem(LOGOKEY)}catch(e){}
 let ui={tab:'home',sub:'sheets',logSub:'ships',sheetId:null,delId:null,draft:null,docs:null,f:{q:'',st:'',wt:'',gov:''},df:{from:'',to:'',q:''},cf:{q:'',gov:'',wt:'',st:''},plan:{only:1},rj:{from:'',to:''},invView:'stock',mvq:'',rejSid:null,invQ:'',authed:false};
@@ -774,7 +887,7 @@ function ctxItems(spec,target){
   base.push(A('🔄',t('refresh'),()=>render()),A('🏠',t('goHome'),()=>fire('tab',{v:'home'})),A('⚙️',t('tabSet'),()=>fire('tab',{v:'settings'})),'-',A('🔒',t('lockIt'),()=>fire('lockNow')));
   return base;
 }
-function cellRowTotals(i,pp,cc){const s=getShip(ui.sheetId);if(!s)return null;const it=s.items[i];if(!it)return null;const arr=it.parts[pp]||[];return{s,it,arr,rem:Math.max(0,(+it.qty||0)-total(arr)+(+arr[cc]||0))}}
+function cellRowTotals(i,pp,cc){const s=getShip(ui.sheetId);if(!s)return null;const it=s.items[i];if(!it)return null;const arr=it.parts[pp]||[];return{s,it,arr,rem:Math.max(0,mkReq(it,pp)-total(arr)+(+arr[cc]||0))}}
 function cellSet(i,pp,cc,v){const inp=document.querySelector(`input[data-cell="${i}|${pp}|${cc}"]`);if(!inp||inp.disabled)return;inp.value=v?v:'';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
 function cellFill(i,pp,cc){const x=cellRowTotals(i,pp,cc);if(!x)return;cellSet(i,pp,cc,x.rem)}
 document.addEventListener('contextmenu',e=>{
@@ -907,6 +1020,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.3.0',d:'2026-12-18',ar:["كل منتجات الموقع (100 صنف) بأكوادها داخل البرنامج", "3 مراحل داخل الشحنة: جرد المخزن ← خطة التصنيع والدورات ← المنتج التام", "الجاهز للشحن ينتقل تلقائيًا لقائمة الشحن والتصدير مع دفعات الشحن", "التسليم الكامل ينقل الشحنة إلى الشحنات المكتملة", "إشعار النسخة الاحتياطية خرج من الرئيسية ويظهر في الوقت المحدد فقط", "تبديل أماكن مربعات الرئيسية وإعادة تسمية القوائم", "جداول جديدة بتنسيق ثابت: الأرقام تحت أعمدتها دائمًا"],en:["All 100 website products with codes", "3 stages inside a shipment: stock count \u2192 manufacturing plan & cycles \u2192 finished product", "Ready goods move automatically to Shipping & Export with delivery batches", "Full delivery moves the shipment to Completed shipments", "Backup reminder removed from Home; shows only at the scheduled time", "Home tiles reordered; lists renamed", "New fixed-grid tables: numbers always line up under their columns"]},
  {v:'1.2.3',d:'2026-12-17',ar:['شاشة بداية هادئة واحترافية: اللوجو يظهر بنعومة مع توهج خفيف بدون صواعق'],en:['Calm, professional splash: logo fades in smoothly with a soft glow, no lightning effects']},
  {v:'1.2.2',d:'2026-12-17',ar:['شاشة بداية جديدة: لوجو دلتا إيمو بتوهج نيون وصواعق كهربائية زرقاء حول المثلث ووميض أحمر للبرق'],en:['New splash: Delta Imo logo with neon glow, blue electric arcs around the triangle and a red hot lightning bolt']},
  {v:'1.2.1',d:'2026-12-17',ar:['شاشة البداية الجديدة: لوجو دلتا إيمو الدائري بتوهج أحمر/أزرق ولمعة وحلقة دوارة','تثبيت أعمدة جدول التسليم وشيت التصنيع: كل رقم تحت عموده'],en:['New splash: circular Delta IMO badge with red/blue neon glow, light sweep and rotating ring','Fixed column layout in delivery and manufacturing tables: every number sits under its header']},
@@ -1054,9 +1168,9 @@ function lockApp(){ui.authed=false;$('#app').style.display='none';closeModal();s
 const total=a=>(a||[]).reduce((s,x)=>s+(+x||0),0);
 const itemParts=it=>PARTS.filter(p=>p!=='base'||it.base);
 function stockOf(code,kind){return state.inventory.filter(r=>nrm(r.code)===nrm(code)&&r.kind===kind).reduce((s,r)=>s+(+r.qty||0),0)}
-function prog(s){let req=0,out=0;s.items.forEach(it=>itemParts(it).forEach(p=>{req+=+it.qty||0;out+=total(it.parts[p])}));return{req,out,rem:req-out,pct:req?Math.min(100,Math.round(out/req*100)):0}}
+function prog(s){let req=0,out=0;s.items.forEach(it=>itemParts(it).forEach(p=>{req+=mkReq(it,p);out+=total(it.parts[p])}));return{req,out,rem:req-out,pct:req?Math.min(100,Math.round(out/req*100)):0}}
 function normItem(it,cycles){
-  const o={code:nrm(it.code),name:nrm(it.name),qty:Math.max(0,parseInt(it.qty)||0),base:!!it.base,parts:{},deliv:(it.deliv||[]).slice(),ded:it.ded||{},dded:(it.dded||[]).slice()};
+  const o={code:nrm(it.code),name:nrm(it.name),qty:Math.max(0,parseInt(it.qty)||0),base:!!it.base,parts:{},deliv:(it.deliv||[]).slice(),ded:it.ded||{},dded:(it.dded||[]).slice(),cnt:it.cnt,ready:it.ready,cnote:it.cnote,pnote:it.pnote,rnote:it.rnote,snote:it.snote};
   const old=it.parts||{};
   itemParts(o).forEach(p=>{const a=(old[p]||[]).slice(0,cycles);while(a.length<cycles)a.push(0);o.parts[p]=a});
   return o;
@@ -1078,7 +1192,7 @@ function render(){
   $('#hdr').innerHTML=`<div class="hrow"><div class="brand">${logo?`<img src="${logo}" alt="">`:mkLogo(true,'lo')}<div><b>${t('company')}</b><small>${t('app')}</small></div></div><div class="row"><span id="syncDot" class="sydot off" style="display:none"></span>${state.settings.username?`<span class="muted" style="color:inherit;opacity:.85">${t('hello')} ${esc(state.settings.username)}</span>`:''}${home?'':`<button class="hbtn" data-act="tab" data-v="home" title="${t('home')}">🏠</button>`}<button class="hbtn" data-act="tab" data-v="settings" title="${t('tabSet')}">⚙️</button><button class="hbtn" data-act="lockNow" title="${t('lock')}">🔒</button></div></div><div class="hdate" id="dateBar"></div>`;
   tickClock();
   const m=$('#main');
-  if(ui.sheetId&&(ui.tab==='progress'||ui.tab==='done')&&getShip(ui.sheetId)){m.innerHTML=sheetView(getShip(ui.sheetId));refreshCalc(getShip(ui.sheetId));return}
+  if(ui.sheetId&&(ui.tab==='progress'||ui.tab==='done')&&getShip(ui.sheetId)){m.innerHTML=sheetView(getShip(ui.sheetId));refreshStage(getShip(ui.sheetId));return}
   if(ui.delId&&ui.tab==='deliv'&&getShip(ui.delId)){m.innerHTML=delivView(getShip(ui.delId));refreshDel(getShip(ui.delId));return}
   ui.sheetId=null;ui.delId=null;
   m.innerHTML=ui.tab==='home'?viewHome():ui.tab==='deliv'?viewDeliv():ui.tab==='cust'?viewCust():ui.tab==='reports'?viewReports():ui.tab==='alerts'?viewAlerts():ui.tab==='new'?viewNew():ui.tab==='progress'?viewProg():ui.tab==='done'?viewDone():ui.tab==='log'?viewLog():viewSettings();
@@ -1086,10 +1200,10 @@ function render(){
 const delRem=s=>s.items.reduce((a,it)=>a+Math.max(0,(+it.qty||0)-total(it.deliv)),0);
 function viewHome(){
   const cnt=x=>state.shipments.filter(y=>y.status===x).length;
-  const pend=state.shipments.filter(x=>x.status==='progress'&&delRem(x)>0).length;const an=alertsData().n;
-  const tl=[['new','📥',t('tabNew'),cnt('new')],['progress','🏭',t('tabProg'),cnt('progress')],['done','✅',t('tabDone'),cnt('done')],['deliv','🚚',t('tabDeliv'),pend],['log','📚',t('tabLog'),state.shipments.length],['cust','👥',t('tabCust'),customers().length],['reports','📊',t('tabRep'),''],['alerts','🔔',t('tabAlerts'),an]];
+  const pend=state.shipments.filter(x=>shipVisible(x)).length;const an=alertsData().n;
+  const tl=[['new','📥',t('tabNew'),cnt('new')],['progress','🏭',t('tabProg'),cnt('progress')],['deliv','🚚',t('tabDeliv'),pend],['done','✅',t('tabDone'),cnt('done')],['cust','👥',t('tabCust'),customers().length],['log','📚',t('tabLog'),state.shipments.length],['reports','📊',t('tabRep'),''],['alerts','🔔',t('tabAlerts'),an]];
   const te=dayEntries().filter(e=>e.day===todayISO());const pcs=te.reduce((a,e)=>a+(e.n||0),0);
-  return `<div class="home"><div class="psrch"><div class="pbox"><span>🔍</span><input id="ps-q" type="search" autocomplete="off" placeholder="${t('prodSearch')}" value="${esc(ui.psq||'')}"><button class="btn sm" data-act="scanSearch" title="${t('scan')}" style="flex:none">📷</button></div><div class="psres" id="ps-res"></div></div>${updBanner()}${bkBanner()}<div class="tiles">${tl.map(x=>`<button class="tile ${x[0]}" data-act="tab" data-v="${x[0]}"><span class="ti">${x[1]}</span><b>${x[2]}</b><span class="tn">${x[3]}</span></button>`).join('')}</div>
+  return `<div class="home"><div class="psrch"><div class="pbox"><span>🔍</span><input id="ps-q" type="search" autocomplete="off" placeholder="${t('prodSearch')}" value="${esc(ui.psq||'')}"><button class="btn sm" data-act="scanSearch" title="${t('scan')}" style="flex:none">📷</button></div><div class="psres" id="ps-res"></div></div>${updBanner()}<div class="tiles">${tl.map(x=>`<button class="tile ${x[0]}" data-act="tab" data-v="${x[0]}"><span class="ti">${x[1]}</span><b>${x[2]}</b><span class="tn">${x[3]}</span></button>`).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ${an?'bad':''}" data-act="tab" data-v="alerts">🔔 ${t('tabAlerts')}${an?' ('+an+')':''}</button><button class="btn" data-act="goPlan">📋 ${t('plan')}</button><button class="btn" data-act="todayLog">📅 ${t('todayAct')}: ${te.length} ${t('moves')}${pcs?' · '+pcs+' '+t('piece'):''}</button></div></div>`;
 }
 function progBar(s){const p=prog(s);return `<div class="pbar"><i style="width:${p.pct}%"></i></div><div class="muted">${t('sumOut')}: ${p.out} / ${p.req} (${p.pct}%)</div>`}
@@ -1138,36 +1252,60 @@ function viewInv(){
 }
 
 /* ---------- sheet ---------- */
-function sheetView(s){
-  const ro=s.status==='done';const cyc=s.cycles||0;
-  let head=`<tr><th class="l">${t('iCode')}</th><th class="l">${t('iName')}</th><th>${t('part')}</th><th>${t('req')}</th><th>${t('stock')}</th>`;
-  for(let c=0;c<cyc;c++)head+=`<th>${t('cycle')} ${c+1}<br><input class="cdate" type="date" data-cdate="${c}" value="${esc((s.cycleDates||[])[c]||'')}" ${ro?'disabled':''}></th>`;
-  head+=`<th>${t('total')}</th><th>${t('remain')}</th></tr>`;
+const colsCss=(a,last)=>a.map(x=>x+'px').join(' ')+' minmax('+(last||170)+'px,1fr)';
+const curStage=s=>(!s.c1&&s.status!=='done')?1:(ui.stage||2);
+function stageBar(s,g){const lock=!s.c1&&s.status!=='done';const B=(n,l,d)=>`<button class="stp ${g===n?'on':''}" data-act="stage" data-v="${n}" ${d?'disabled title="'+esc(t('stLocked'))+'"':''}><b>${n}</b> ${l}${n===1&&s.c1?' ✅':''}</button>`;return `<div class="stages noprint">${B(1,t('st1'),false)}${B(2,t('st2'),lock)}${B(3,t('st3'),lock)}</div>`}
+function sheetHead(s){return `<div class="toolbar noprint"><div class="row"><button class="btn" data-act="closeSheet">← ${t('back')}</button><h2>${esc(s.code)} · ${esc(s.customer.name)}${s.title?' — '+esc(s.title):''}</h2><span class="tag ${s.status}">${stL(s.status)}</span></div>
+   <div class="row"><button class="btn" data-act="rej" data-id="${s.id}">⚠️ ${t('rejects')}</button><button class="btn" data-act="docs" data-id="${s.id}">📎 ${t('docs')}</button><button class="btn" data-act="stockCheck" data-id="${s.id}">📦 ${t('stockCheck')}</button><button class="btn" data-act="csvSheet" data-id="${s.id}">⬇ ${t('exportCsv')}</button><button class="btn" data-act="printNow">🖨 ${t('print')}</button></div></div>`}
+function sheetView(s){const g=curStage(s);return sheetHead(s)+stageBar(s,g)+(g===1?st1View(s):g===3?st3View(s):st2View(s))}
+function st1View(s){
+  const ro=s.status==='done',cols=colsCss([90,220,80,120,100,100,100,100]);
+  const head=`<div class="gr gh" style="--cols:${cols}"><div>${t('iCode')}</div><div>${t('iName')}</div><div>${t('part')}</div><div>${t('place')}</div><div>${t('hasQty')}</div><div>${t('fullProd')}</div><div>${t('ordQty')}</div><div>${t('needMake')}</div><div>${t('notes')}</div></div>`;
   let body='';
-  s.items.forEach((it,i)=>{
-    const ps=itemParts(it);
-    ps.forEach((p,pi)=>{
-      body+=`<tr class="${pi===0?'grp':''}">`;
-      if(pi===0)body+=`<td class="l" rowspan="${ps.length}"><b>${esc(it.code)}</b></td><td class="l" rowspan="${ps.length}">${esc(it.name)}<div class="stk">${t('fullSets')}: <b id="sets-${i}">0</b> · ${t('fullStock')}: ${stockOf(it.code,'full')}</div><div class="lagwarn" id="lag-${i}"></div></td>`;
-      body+=`<td><b>${partL(p)}</b></td><td>${it.qty}</td><td class="stk">${stockOf(it.code,p)}</td>`;
-      for(let c=0;c<cyc;c++){const v=(it.parts[p]||[])[c]||0;body+=`<td><input class="num" type="number" inputmode="numeric" min="0" data-cell="${i}|${p}|${c}" data-old="${v}" value="${v||''}" ${ro?'disabled':''}></td>`}
-      body+=`<td id="tot-${i}-${p}">0</td><td id="rem-${i}-${p}">0</td></tr>`;
-    });
-  });
-  let foot=`<tr><td class="l" colspan="5">${t('cycTotal')}</td>`;for(let c=0;c<cyc;c++)foot+=`<td id="cyc-${c}">0</td>`;foot+=`<td id="gt-tot">0</td><td id="gt-rem">0</td></tr>`;
-  const lastZero=cyc>0&&s.items.every(it=>itemParts(it).every(p=>!((it.parts[p]||[])[cyc-1])));
-  return `<div class="toolbar noprint"><div class="row"><button class="btn" data-act="closeSheet">← ${t('back')}</button><h2>${esc(s.code)} · ${esc(s.customer.name)}${s.title?' — '+esc(s.title):''}</h2><span class="tag ${s.status}">${stL(s.status)}</span></div>
-   <div class="row"><button class="btn" data-act="rej" data-id="${s.id}">⚠️ ${t('rejects')}</button><button class="btn" data-act="docs" data-id="${s.id}">📎 ${t('docs')}</button><button class="btn" data-act="stockCheck" data-id="${s.id}">📦 ${t('stockCheck')}</button><button class="btn" data-act="csvSheet" data-id="${s.id}">⬇ ${t('exportCsv')}</button><button class="btn" data-act="printNow">🖨 ${t('print')}</button></div></div>
-   <div class="sum"><div class="card"><span class="muted">${t('sumReq')}</span><b id="s-req">0</b></div><div class="card"><span class="muted">${t('sumOut')}</span><b id="s-out">0</b></div><div class="card"><span class="muted">${t('sumRem')}</span><b id="s-rem">0</b></div><div class="card"><span class="muted">${t('progress')}</span><b id="s-pct">0%</b><div class="pbar"><i id="s-bar"></i></div></div><div class="card"><span class="muted">${t('rejects')}</span><b id="s-rej">0</b></div></div>
-   ${ro?'':`<div class="row noprint" style="margin-bottom:10px"><button class="btn pri" data-act="addCycle" data-id="${s.id}">${t('addCycle')}</button><button class="btn" data-act="rmCycle" data-id="${s.id}" ${cyc?'':'disabled'}>${t('rmCycle')}</button><span class="muted">${lastZero?'':''}</span></div>`}
-   <div class="tw"><table class="fx" style="width:${[90,220,80,80,80,...Array(cyc).fill(130),100,90].reduce((a,b)=>a+b,0)}px">${cgrp([90,220,80,80,80,...Array(cyc).fill(130),100,90])}<thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  s.items.forEach((it,i)=>{const ps=itemParts(it),R=ps.length*2,c=it.cnt||{};
+    let h=`<div class="gr gi" style="--cols:${cols}"><div class="l" style="grid-area:1/1/span ${R}/span 1"><b>${esc(it.code)}</b></div><div class="l" style="grid-area:1/2/span ${R}/span 1">${esc(it.name)}</div>`;
+    ps.forEach((p,pi)=>{const r=pi*2+1;h+=`<div style="grid-area:${r}/3/span 2/span 1"><b>${partL(p)}</b></div><div id="nd-${i}-${p}" style="grid-area:${r}/8/span 2/span 1">0</div>`;
+      ['upper','rear'].forEach((st,k)=>{const v=((c.st||{})[p]||{})[st]||0;h+=`<div style="grid-area:${r+k}/4">${t(st)}</div><div style="grid-area:${r+k}/5"><input class="num" type="number" inputmode="numeric" min="0" data-c1="${i}|${p}|${st}" value="${v||''}" ${ro?'disabled':''}></div>`})});
+    h+=`<div style="grid-area:1/6/span ${R}/span 1"><input class="num" type="number" inputmode="numeric" min="0" data-c1f="${i}" value="${(+c.full)||''}" ${ro?'disabled':''}></div><div style="grid-area:1/7/span ${R}/span 1"><b>${+it.qty||0}</b></div><div style="grid-area:1/9/span ${R}/span 1"><input class="gnote" data-nt="cnote|${i}" value="${esc(it.cnote||'')}" ${ro?'disabled':''}></div></div>`;
+    body+=h});
+  const act=ro?'':`<div class="row noprint" style="margin-bottom:10px"><button class="btn" data-act="fillInv">${t('fillInv')}</button>${s.c1?`<span class="tag done">✅ ${t('st1Done')}</span>`:`<button class="btn pri" data-act="confirmSt1">${t('confirmSt1')}</button>`}</div>`;
+  return `<div class="muted" style="margin-bottom:8px">${t('st1Hint')}</div>${act}<div class="gw"><div class="gt">${head}${body}</div></div>`;
 }
+function st2View(s){
+  const ro=s.status==='done',cyc=s.cycles||0,cols=colsCss([90,230,80,90,...Array(cyc).fill(130),140,90]);
+  let head=`<div class="gr gh" style="--cols:${cols}"><div>${t('iCode')}</div><div>${t('iName')}</div><div>${t('part')}</div><div>${t('needMake')}</div>`;
+  for(let c=0;c<cyc;c++)head+=`<div>${t('cycle')} ${c+1}<input class="cdate" type="date" data-cdate="${c}" value="${esc((s.cycleDates||[])[c]||'')}" ${ro?'disabled':''}></div>`;
+  head+=`<div>${t('madeDeliv')}</div><div>${t('remain')}</div><div>${t('notes')}</div></div>`;
+  let body='';
+  s.items.forEach((it,i)=>{const ps=itemParts(it),P=ps.length;
+    let h=`<div class="gr gi" style="--cols:${cols}"><div class="l" style="grid-area:1/1/span ${P}/span 1"><b>${esc(it.code)}</b></div><div class="l" style="grid-area:1/2/span ${P}/span 1"><div class="gcw">${esc(it.name)}<div class="stk">${t('fullSets')}: <b id="sets-${i}">0</b>${it.cnt&&it.cnt.ok?' · '+t('fullProd')+': '+(+it.cnt.full||0):''}</div><div class="lagwarn" id="lag-${i}"></div></div></div>`;
+    ps.forEach((p,pi)=>{const r=pi+1;h+=`<div style="grid-area:${r}/3"><b>${partL(p)}</b></div><div style="grid-area:${r}/4">${mkReq(it,p)}</div>`;
+      for(let c=0;c<cyc;c++){const v=(it.parts[p]||[])[c]||0;h+=`<div style="grid-area:${r}/${5+c}"><input class="num" type="number" inputmode="numeric" min="0" data-cell="${i}|${p}|${c}" data-old="${v}" value="${v||''}" ${ro?'disabled':''}></div>`}
+      h+=`<div id="tot-${i}-${p}" style="grid-area:${r}/${5+cyc}">0</div><div id="rem-${i}-${p}" style="grid-area:${r}/${6+cyc}">0</div>`});
+    h+=`<div style="grid-area:1/${7+cyc}/span ${P}/span 1"><input class="gnote" data-nt="pnote|${i}" value="${esc(it.pnote||'')}" ${ro?'disabled':''}></div></div>`;
+    body+=h});
+  let foot=`<div class="gr gf" style="--cols:${cols}"><div class="l" style="grid-column:1/span 4">${t('cycTotal')}</div>`;for(let c=0;c<cyc;c++)foot+=`<div id="cyc-${c}">0</div>`;foot+=`<div id="gt-tot">0</div><div id="gt-rem">0</div><div></div></div>`;
+  return `<div class="sum"><div class="card"><span class="muted">${t('sumReq')}</span><b id="s-req">0</b></div><div class="card"><span class="muted">${t('sumOut')}</span><b id="s-out">0</b></div><div class="card"><span class="muted">${t('sumRem')}</span><b id="s-rem">0</b></div><div class="card"><span class="muted">${t('progress')}</span><b id="s-pct">0%</b><div class="pbar"><i id="s-bar"></i></div></div><div class="card"><span class="muted">${t('rejects')}</span><b id="s-rej">0</b></div></div>
+   ${ro?'':`<div class="row noprint" style="margin-bottom:10px"><button class="btn pri" data-act="addCycle" data-id="${s.id}">${t('addCycle')}</button><button class="btn" data-act="rmCycle" data-id="${s.id}" ${cyc?'':'disabled'}>${t('rmCycle')}</button></div>`}
+   <div class="gw"><div class="gt">${head}${body}${foot}</div></div>`;
+}
+function st3View(s){
+  const ro=s.status==='done',cols=colsCss([90,230,100,120,140,100]);
+  const head=`<div class="gr gh" style="--cols:${cols}"><div>${t('iCode')}</div><div>${t('iName')}</div><div>${t('ordQty')}</div><div>${t('availInst')}</div><div>${t('readyFull')}</div><div>${t('leftN')}</div><div>${t('notes')}</div></div>`;
+  let body='';
+  s.items.forEach((it,i)=>{body+=`<div class="gr" style="--cols:${cols}"><div class="l"><b>${esc(it.code)}</b></div><div class="l">${esc(it.name)}</div><div><b>${+it.qty||0}</b></div><div class="stk">${availSets(it)}</div><div><input class="num" type="number" inputmode="numeric" min="0" data-rdy="${i}" value="${(+it.ready)||''}" ${ro?'disabled':''}></div><div id="rl-${i}">0</div><div><input class="gnote" data-nt="rnote|${i}" value="${esc(it.rnote||'')}" ${ro?'disabled':''}></div></div>`});
+  const foot=`<div class="gr gf" style="--cols:${cols}"><div class="l" style="grid-column:1/span 2">${t('total')}</div><div id="r3-req">0</div><div id="r3-av">0</div><div id="r3-rdy">0</div><div id="r3-left">0</div><div></div></div>`;
+  return `<div class="muted" style="margin-bottom:8px">${t('st3Hint')}</div><div class="gw"><div class="gt">${head}${body}${foot}</div></div>`;
+}
+function refreshSt1(s){s.items.forEach((it,i)=>itemParts(it).forEach(p=>{const e=$('#nd-'+i+'-'+p);if(e)e.textContent=needCalc(it,p)}))}
+function refreshSt3(s){let rq=0,av=0,rd=0;s.items.forEach((it,i)=>{const r=+it.ready||0,q=+it.qty||0;rq+=q;rd+=r;av+=availSets(it);const e=$('#rl-'+i);if(e){e.textContent=q-r;e.className=q-r===0?'ok':q-r<0?'neg':'rem'}});const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};set('#r3-req',rq);set('#r3-av',av);set('#r3-rdy',rd);set('#r3-left',rq-rd)}
+function refreshStage(s){const g=curStage(s);if(g===1)refreshSt1(s);else if(g===3)refreshSt3(s);else refreshCalc(s)}
 function refreshCalc(s){
   const cyc=s.cycles||0;const cs=Array(cyc).fill(0);let req=0,out=0;
   s.items.forEach((it,i)=>{
     let mn=Infinity;
     itemParts(it).forEach(p=>{
-      const arr=it.parts[p]||[];const tt=total(arr);const rem=(+it.qty||0)-tt;req+=+it.qty||0;out+=tt;mn=Math.min(mn,tt);
+      const arr=it.parts[p]||[];const tt=total(arr);const rq=mkReq(it,p);const rem=rq-tt;req+=rq;out+=tt;mn=Math.min(mn,tt);
       arr.forEach((v,c)=>{cs[c]+=(+v||0)});
       const a=$('#tot-'+i+'-'+p),b=$('#rem-'+i+'-'+p);
       if(a)a.textContent=tt;if(b){b.textContent=rem;b.className=rem===0?'ok':rem<0?'neg':'rem'}
@@ -1192,32 +1330,39 @@ function autoComplete(s){
 function delivTot(s){let req=0,dl=0;s.items.forEach(it=>{req+=+it.qty||0;dl+=total(it.deliv)});return{req,dl,rem:req-dl,pct:req?Math.min(100,Math.round(dl/req*100)):0}}
 function ensureDeliv(s){if(!s.delivs){s.delivs=1;s.delDates=[todayISO()]}s.delDates=s.delDates||[];s.items.forEach(it=>{it.deliv=(it.deliv||[]).slice(0,s.delivs);while(it.deliv.length<s.delivs)it.deliv.push(0)})}
 const cgrp=w=>'<colgroup>'+w.map(x=>`<col style="width:${x}px">`).join('')+'</colgroup>';
+const mkReq=(it,p)=>(it.cnt&&it.cnt.ok)?needCalc(it,p):(+it.qty||0);
+function cntOf(it){it.cnt=it.cnt||{full:0,st:{},ok:0};it.cnt.st=it.cnt.st||{};return it.cnt}
+function needCalc(it,p){const c=it.cnt||{},st=(c.st&&c.st[p])||{};return Math.max(0,(+it.qty||0)-(+c.full||0)-(+st.upper||0)-(+st.rear||0))}
+const readyTot=s=>s.items.reduce((a,it)=>a+(+it.ready||0),0);
+const shipVisible=x=>x.status==='progress'&&delRem(x)>0&&(readyTot(x)>0||x.items.some(it=>total(it.deliv)>0));
+const invAt=(code,kind,store)=>state.inventory.filter(r=>nrm(r.code)===nrm(code)&&r.kind===kind&&r.store===store).reduce((a,r)=>a+(+r.qty||0),0);
+function availSets(it){const c=it.cnt&&it.cnt.ok?it.cnt:null;let mn=Infinity;itemParts(it).forEach(p=>{const st=c&&c.st&&c.st[p]?(+c.st[p].upper||0)+(+c.st[p].rear||0):0;mn=Math.min(mn,st+total(it.parts[p]))});if(mn===Infinity)mn=0;return Math.min(+it.qty||0,mn+(c?(+c.full||0):0))}
 function viewDeliv(){
-  const l=state.shipments.filter(x=>x.status==='progress'&&delivTot(x).rem>0).sort((a,b)=>{const ra=delivTot(a).rem>0?0:1,rb=delivTot(b).rem>0?0:1;return ra-rb||(b.startedAt||0)-(a.startedAt||0)});
-  return `<div class="toolbar"><h2>🚚 ${t('tabDeliv')}</h2></div>`+(l.length?`<div class="grid">${l.map(x=>{const c=x.customer,d=delivTot(x);return `<div class="card ship"><div class="row between"><b>${esc(x.code)}</b><span class="tag ${x.status}">${stL(x.status)}</span></div>${x.title?`<div class="ttl">${esc(x.title)}</div>`:''}<div class="cust">${esc(c.name)}</div><div>${chips(x)}</div><div class="muted">${esc(govName(c.gov))}${c.center?' / '+esc(c.center):''} · ${t('po')}: ${esc(c.po)||'—'}</div><div class="pbar"><i style="width:${d.pct}%"></i></div><div class="muted">${t('sumDeliv')}: ${d.dl} / ${d.req} (${d.pct}%) · ${t('remain')}: ${d.rem}</div><div class="actions"><button class="btn sm pri" data-act="openDeliv" data-id="${x.id}">${t('openDeliv')}</button><button class="btn sm" data-act="docs" data-id="${x.id}">📎 ${(x.files||[]).length} · 📝 ${(x.noteList||[]).length}</button></div></div>`}).join('')}</div>`:`<div class="empty">${t('noDeliv')}</div>`);
+  const l=state.shipments.filter(x=>shipVisible(x)).sort((a,b)=>{const ra=delivTot(a).rem>0?0:1,rb=delivTot(b).rem>0?0:1;return ra-rb||(b.startedAt||0)-(a.startedAt||0)});
+  return `<div class="toolbar"><h2>🚚 ${t('tabDeliv')}</h2></div>`+(l.length?`<div class="grid">${l.map(x=>{const c=x.customer,d=delivTot(x);return `<div class="card ship"><div class="row between"><b>${esc(x.code)}</b><span class="tag ${x.status}">${stL(x.status)}</span></div>${x.title?`<div class="ttl">${esc(x.title)}</div>`:''}<div class="cust">${esc(c.name)}</div><div>${chips(x)}</div><div class="muted">${esc(govName(c.gov))}${c.center?' / '+esc(c.center):''} · ${t('po')}: ${esc(c.po)||'—'}</div><div class="pbar"><i style="width:${d.pct}%"></i></div><div class="muted">${t('readyShip')}: <b>${readyTot(x)}</b> · ${t('sumDeliv')}: ${d.dl} / ${d.req} (${d.pct}%) · ${t('remain')}: ${d.rem}</div><div class="actions"><button class="btn sm pri" data-act="openDeliv" data-id="${x.id}">${t('openDeliv')}</button><button class="btn sm" data-act="docs" data-id="${x.id}">📎 ${(x.files||[]).length} · 📝 ${(x.noteList||[]).length}</button></div></div>`}).join('')}</div>`:`<div class="empty">${t('noDeliv')}</div>`);
 }
 function delivView(s){
-  ensureDeliv(s);const n=s.delivs;
-  let head=`<tr><th class="l">${t('iCode')}</th><th class="l">${t('iName')}</th><th>${t('req')}</th>`;
-  for(let d=0;d<n;d++)head+=`<th>${t('delivery')} ${d+1}<br><input class="cdate" type="date" data-ddate="${d}" value="${esc(s.delDates[d]||'')}"><br><button class="btn sm noprint" style="margin-top:4px" data-act="printNote" data-id="${s.id}" data-k="${d}">🖨 ${t('note')}</button> <button class="btn sm noprint" style="margin-top:4px" data-act="waDeliv" data-id="${s.id}" data-k="${d}" title="${t('waDeliv')}">💬</button></th>`;
-  head+=`<th>${t('delivTotal')}</th><th>${t('remain')}</th></tr>`;
+  ensureDeliv(s);const n=s.delivs;const cols=colsCss([90,230,90,110,110,...Array(n).fill(150),110,90]);
+  let head=`<div class="gr gh" style="--cols:${cols}"><div>${t('iCode')}</div><div>${t('iName')}</div><div>${t('req')}</div><div>${t('readyShip')}</div><div>${t('readyAvail')}</div>`;
+  for(let d=0;d<n;d++)head+=`<div>${t('delivery')} ${d+1}<input class="cdate" type="date" data-ddate="${d}" value="${esc(s.delDates[d]||'')}"><span class="row noprint" style="justify-content:center;gap:4px"><button class="btn sm" data-act="printNote" data-id="${s.id}" data-k="${d}">🖨 ${t('note')}</button><button class="btn sm" data-act="waDeliv" data-id="${s.id}" data-k="${d}" title="${t('waDeliv')}">💬</button></span></div>`;
+  head+=`<div>${t('delivTotal')}</div><div>${t('remain')}</div><div>${t('notes')}</div></div>`;
   let body='';
   s.items.forEach((it,i)=>{
-    let cells='';for(let d=0;d<n;d++){const v=it.deliv[d]||0;cells+=`<td><input class="num" type="number" inputmode="numeric" min="0" data-dcell="${i}|${d}" data-old="${v}" value="${v||''}"></td>`}
-    body+=`<tr><td class="l"><b>${esc(it.code)}</b></td><td class="l">${esc(it.name)}<div class="stk">${t('fullSets')}: <b id="rdy-${i}">0</b></div></td><td>${it.qty}</td>${cells}<td id="dt-${i}">0</td><td id="dr-${i}">0</td></tr>`;
+    let cells='';for(let d=0;d<n;d++){const v=it.deliv[d]||0;cells+=`<div><input class="num" type="number" inputmode="numeric" min="0" data-dcell="${i}|${d}" data-old="${v}" value="${v||''}"></div>`}
+    body+=`<div class="gr" style="--cols:${cols}"><div class="l"><b>${esc(it.code)}</b></div><div class="l">${esc(it.name)}</div><div>${it.qty}</div><div><b>${+it.ready||0}</b></div><div id="av-${i}">0</div>${cells}<div id="dt-${i}">0</div><div id="dr-${i}">0</div><div><input class="gnote" data-nt="snote|${i}" value="${esc(it.snote||'')}"></div></div>`;
   });
-  let foot=`<tr><td class="l" colspan="3">${t('delivCycTotal')}</td>`;for(let d=0;d<n;d++)foot+=`<td id="dc-${d}">0</td>`;foot+=`<td id="dg-tot">0</td><td id="dg-rem">0</td></tr>`;
-  return `<div class="toolbar noprint"><div class="row"><button class="btn" data-act="closeDeliv">← ${t('back')}</button><h2>${esc(s.code)} · ${esc(s.customer.name)}${s.title?' — '+esc(s.title):''}</h2><span class="tag ${s.status}">${stL(s.status)}</span></div>
+  let foot=`<div class="gr gf" style="--cols:${cols}"><div class="l" style="grid-column:1/span 5">${t('delivCycTotal')}</div>`;for(let d=0;d<n;d++)foot+=`<div id="dc-${d}">0</div>`;foot+=`<div id="dg-tot">0</div><div id="dg-rem">0</div><div></div></div>`;
+  return `<div class="toolbar noprint"><div class="row"><button class="btn" data-act="closeDeliv">← ${t('back')}</button><h2>${esc(s.code)} · ${esc(s.customer.name)}${s.title?' — '+esc(s.title):''}${s.title?'':''}</h2><span class="tag ${s.status}">${stL(s.status)}</span></div>
    <div class="row"><button class="btn" data-act="docs" data-id="${s.id}">📎 ${t('docs')}</button><button class="btn" data-act="csvDeliv" data-id="${s.id}">⬇ ${t('exportCsv')}</button><button class="btn" data-act="printNow">🖨 ${t('print')}</button></div></div>
    <div class="sum"><div class="card"><span class="muted">${t('sumReq')}</span><b id="dv-req">0</b></div><div class="card"><span class="muted">${t('sumDeliv')}</span><b id="dv-out">0</b></div><div class="card"><span class="muted">${t('sumRem')}</span><b id="dv-rem">0</b></div><div class="card"><span class="muted">${t('progress')}</span><b id="dv-pct">0%</b><div class="pbar"><i id="dv-bar"></i></div></div></div>
    <div class="row noprint" style="margin-bottom:10px"><button class="btn pri" data-act="addDeliv" data-id="${s.id}">${t('addDeliv')}</button><button class="btn" data-act="rmDeliv" data-id="${s.id}" ${n>1?'':'disabled'}>${t('rmDeliv')}</button></div>
-   <div class="tw"><table class="fx" style="width:${[90,230,80,...Array(n).fill(160),100,90].reduce((a,b)=>a+b,0)}px">${cgrp([90,230,80,...Array(n).fill(160),100,90])}<thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+   <div class="gw"><div class="gt">${head}${body}${foot}</div></div>`;
 }
 function refreshDel(s){
   const n=s.delivs;const cs=Array(n).fill(0);let req=0,dl=0;
   s.items.forEach((it,i)=>{
     const tt=total(it.deliv);const rem=(+it.qty||0)-tt;req+=+it.qty||0;dl+=tt;(it.deliv||[]).forEach((v,d)=>{cs[d]+=(+v||0)});
-    const a=$('#dt-'+i),b=$('#dr-'+i);if(a)a.textContent=tt;if(b){b.textContent=rem;b.className=rem===0?'ok':rem<0?'neg':'rem'}
+    const a=$('#dt-'+i),b=$('#dr-'+i);if(a)a.textContent=tt;if(b){b.textContent=rem;b.className=rem===0?'ok':rem<0?'neg':'rem'}const av=$('#av-'+i);if(av){const x=(+it.ready||0)-tt;av.textContent=x;av.className=x<0?'neg':x===0?'':'ok'}
     let mn=Infinity;itemParts(it).forEach(p=>{mn=Math.min(mn,total(it.parts[p]))});const r=$('#rdy-'+i);if(r)r.textContent=mn===Infinity?0:mn;
   });
   cs.forEach((v,d)=>{const e=$('#dc-'+d);if(e)e.textContent=v});
@@ -1272,11 +1417,11 @@ function viewAlerts(){
 function planData(){
   const map=new Map();
   state.shipments.filter(x=>x.status==='progress').forEach(x=>x.items.forEach(it=>itemParts(it).forEach(p=>{
-    const rem=Math.max(0,(+it.qty||0)-total(it.parts[p]));if(!rem)return;
-    const k=nrm(it.code)+'|'+p;let r=map.get(k);if(!r){r={code:it.code,name:it.name,part:p,rem:0,ships:[],due:'',urgent:false};map.set(k,r)}
-    r.rem+=rem;r.ships.push(x.code+'×'+rem);if(x.dueDate&&(!r.due||x.dueDate<r.due))r.due=x.dueDate;if(x.urgent)r.urgent=true;
+    const rem=Math.max(0,mkReq(it,p)-total(it.parts[p]));if(!rem)return;
+    const k=nrm(it.code)+'|'+p;let r=map.get(k);if(!r){r={code:it.code,name:it.name,part:p,rem:0,cnt:0,ships:[],due:'',urgent:false};map.set(k,r)}
+    if(it.cnt&&it.cnt.ok)r.cnt+=rem;r.rem+=rem;r.ships.push(x.code+'×'+rem);if(x.dueDate&&(!r.due||x.dueDate<r.due))r.due=x.dueDate;if(x.urgent)r.urgent=true;
   })));
-  return [...map.values()].map(r=>{r.stock=stockOf(r.code,r.part);r.full=stockOf(r.code,'full');r.cover=r.stock+r.full;r.make=Math.max(0,r.rem-r.cover);return r})
+  return [...map.values()].map(r=>{r.stock=stockOf(r.code,r.part);r.full=stockOf(r.code,'full');r.cover=r.stock+r.full;r.make=r.cnt+Math.max(0,r.rem-r.cnt-r.cover);return r})
     .sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||b.make-a.make);
 }
 function viewPlan(){
@@ -1489,7 +1634,7 @@ function repModel(){
   const upto=r.to<td?r.to:td;const calDays=Math.max(1,Math.round((new Date(upto+'T12:00:00')-new Date(r.f+'T12:00:00'))/864e5)+1);
   const wd=Object.keys(R.prodDay).length;const peak=Object.entries(R.prodDay).sort((a,b)=>b[1]-a[1])[0];
   // backlog of active shipments
-  const back={body:0,face:0,door:0,base:0};state.shipments.filter(x=>x.status==='progress').forEach(x=>x.items.forEach(it=>itemParts(it).forEach(p=>{back[p]+=Math.max(0,(+it.qty||0)-total(it.parts[p]||[]))})));
+  const back={body:0,face:0,door:0,base:0};state.shipments.filter(x=>x.status==='progress').forEach(x=>x.items.forEach(it=>itemParts(it).forEach(p=>{back[p]+=Math.max(0,mkReq(it,p)-total(it.parts[p]||[]))})));
   const rc=repCollect(isoAdd(td,-13),td);const wd14=Math.max(1,Object.keys(rc.prodDay).length);const avg14=rc.prod/wd14;const left=Object.values(back).reduce((a,b)=>a+b,0);
   const used=PARTS.filter(p=>p!=='base'||state.shipments.some(x=>x.items.some(it=>it.base)));
   return{rp,r,pr,R,P,calDays,wd,peak,back,left,avg14,used,fcDays:avg14>0?Math.ceil(left/avg14):null};
@@ -1569,7 +1714,7 @@ function bkBar(show){if(_bkBarEl){_bkBarEl.remove();_bkBarEl=null}if(!show)retur
   document.body.appendChild(d);_bkBarEl=d}
 function bkNotify(){try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t('company')+' — '+t('bkDue'),{body:t('bkOverdue')+': '+bkAgo(bkCfg().last),tag:'bk'});n.onclick=()=>{try{window.focus()}catch(e){}}}}catch(e){}}
 function bkCheck(){if(!ui.authed)return;const b=bkCfg();if(b.mode==='auto'){bkAuto();return}const now=Date.now();if(now<(b.snoozeUntil||0))return;
-  const d=bkDue().filter(x=>x.slot>(b.fired[x.r.id]||0));if(!d.length)return;d.forEach(x=>b.fired[x.r.id]=x.slot);save();bkBar(true);bkNotify()}
+  const d=bkDue().filter(x=>x.slot>(b.fired[x.r.id]||0)&&now-x.slot<=15*60*1000);if(!d.length)return;d.forEach(x=>b.fired[x.r.id]=x.slot);save();bkBar(true);bkNotify()}
 async function idbAll(){const d=await idb();return new Promise((res,rej)=>{const out=[];const r=d.transaction('f').objectStore('f').openCursor();r.onsuccess=()=>{const c=r.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};r.onerror=()=>rej(r.error)})}
 const blobToDataUrl=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 async function bkBuild(full){const o={app:'DeltaImo',ver:APP_VERSION,ts:Date.now(),state,logo};
@@ -1935,7 +2080,7 @@ function detailModal(s){
   const c=s.customer,p=prog(s);
   const info=[[t('code'),s.code],[t('shipTitle'),s.title],[t('status'),stL(s.status)],[t('cName'),c.name],[t('cPhone'),c.phone],[t('cPo'),c.po],[t('cGov'),govName(c.gov)],[t('cCenter'),c.center],[t('cAddr'),c.addr],[t('workType'),wtL(s.workType)],[t('dueDate'),s.dueDate?fmtDay(s.dueDate):''],[t('createdAt'),fmtDate(s.createdAt)],[t('startedAt'),fmtDate(s.startedAt)],[t('doneAt'),fmtDate(s.doneAt)],[t('notes'),richText(s.notes)]];
   let rows='';
-  s.items.forEach(it=>itemParts(it).forEach(pp=>{const tt=total(it.parts[pp]);rows+=`<tr><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${partL(pp)}</td><td>${it.qty}</td><td>${(it.parts[pp]||[]).map(v=>+v||0).join(' + ')||'—'}</td><td>${tt}</td><td>${it.qty-tt}</td></tr>`}));
+  s.items.forEach(it=>itemParts(it).forEach(pp=>{const tt=total(it.parts[pp]);rows+=`<tr><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${partL(pp)}</td><td>${mkReq(it,pp)}</td><td>${(it.parts[pp]||[]).map(v=>+v||0).join(' + ')||'—'}</td><td>${tt}</td><td>${mkReq(it,pp)-tt}</td></tr>`}));
   openModal(`<div class="mbox wide"><div class="mh"><h2>${t('details')}</h2><button class="btn sm" data-act="closeModal">✕</button></div>
   <div class="fg">${info.map(x=>`<div class="fld"><label>${x[0]}</label><div>${esc(x[1])||'—'}</div></div>`).join('')}</div>
   ${s.status!=='new'?`<div class="muted" style="margin:6px 0">${t('sumReq')}: ${p.req} · ${t('sumOut')}: ${p.out} · ${t('sumRem')}: ${p.rem}</div>`:''}
@@ -2019,7 +2164,7 @@ function blankDraft(){return{id:null,customer:{name:'',phone:'',po:'',addr:'',go
 function stockCheckModal(s){
   let rows='';
   s.items.forEach(it=>{const full=stockOf(it.code,'full');itemParts(it).forEach(p=>{
-    const rem=Math.max(0,(+it.qty||0)-total(it.parts[p]));const cover=stockOf(it.code,p)+full;const make=Math.max(0,rem-cover);
+    const rem=Math.max(0,mkReq(it,p)-total(it.parts[p]));const cover=(it.cnt&&it.cnt.ok)?0:stockOf(it.code,p)+full;const make=Math.max(0,rem-cover);
     rows+=`<tr><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${partL(p)}</td><td>${rem}</td><td>${cover}</td><td class="${make?'rem':'ok'}">${make}</td></tr>`})});
   openModal(`<div class="mbox wide"><div class="mh"><h2>${t('chkT')} · ${esc(s.code)}</h2><button class="btn sm" data-act="closeModal">✕</button></div>
   <div class="tw"><table><thead><tr><th>${t('iCode')}</th><th class="l">${t('iName')}</th><th>${t('part')}</th><th>${t('chkRemain')}</th><th>${t('chkCover')}</th><th>${t('chkMake')}</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -2030,7 +2175,7 @@ function stockCheckModal(s){
 function csvSheet(s){
   const cyc=s.cycles||0;const hd=[t('iCode'),t('iName'),t('part'),t('req'),...Array.from({length:cyc},(_,i)=>t('cycle')+' '+(i+1)),t('total'),t('remain')];
   const rows=[hd];const cs=Array(cyc).fill(0);let tt=0,rm=0;
-  s.items.forEach(it=>itemParts(it).forEach(p=>{const a=it.parts[p]||[];const x=total(a);a.forEach((v,c)=>cs[c]+=(+v||0));tt+=x;rm+=it.qty-x;rows.push([it.code,it.name,partL(p),it.qty,...Array.from({length:cyc},(_,c)=>a[c]||0),x,it.qty-x])}));
+  s.items.forEach(it=>itemParts(it).forEach(p=>{const a=it.parts[p]||[];const x=total(a);a.forEach((v,c)=>cs[c]+=(+v||0));const rq=mkReq(it,p);tt+=x;rm+=rq-x;rows.push([it.code,it.name,partL(p),rq,...Array.from({length:cyc},(_,c)=>a[c]||0),x,rq-x])}));
   rows.push(['','',t('cycTotal'),'',...cs,tt,rm]);
   download(s.code+'.csv',rows.map(r=>r.map(csvEsc).join(',')).join('\r\n'));
 }
@@ -2075,8 +2220,11 @@ document.addEventListener('click',async e=>{
     case 'saveShip':if(el.disabled)break;el.disabled=true;await saveShip();el.disabled=false;break;
     case 'delShip':if(await askC(t('delAsk'))){(s.files||[]).forEach(f=>idbDel(f.id).catch(()=>{}));state.shipments=state.shipments.filter(x=>x.id!==id);save();render()}break;
     case 'startShip':if(!s.items.length){if(await askC(t('startNoItems'),{ok:t('edit'),danger:false})){ui.draft=JSON.parse(JSON.stringify({id:s.id,title:s.title||'',customer:s.customer,workType:s.workType,notes:s.notes||'',due:s.dueDate||'',priority:s.priority||'normal',items:[blankItem()]}));ui.draft.pending=[];formShip()}break}if(await startCheck(s)){s.status='progress';s.startedAt=Date.now();s.cycles=1;s.cycleDates=[todayISO()];logEv(s,'started','');s.items=s.items.map(it=>normItem(it,1));save();ui.tab='progress';ui.sub='sheets';ui.sheetId=s.id;render()}break;
-    case 'openSheet':case 'gotoSheet':closeModal();ui.tab=s.status==='done'?'done':'progress';ui.sheetId=id;render();window.scrollTo(0,0);break;
+    case 'openSheet':case 'gotoSheet':ui.stage=null;closeModal();ui.tab=s.status==='done'?'done':'progress';ui.sheetId=id;render();window.scrollTo(0,0);break;
     case 'closeSheet':ui.sheetId=null;render();break;
+    case 'stage':ui.stage=+v;render();window.scrollTo(0,0);break;
+    case 'fillInv':{const sh=getShip(ui.sheetId);if(!sh)break;if(!await askC(t('fillInvAsk')))break;sh.items.forEach(it=>{const c=cntOf(it);c.full=stockOf(it.code,'full');itemParts(it).forEach(p=>{c.st[p]={upper:invAt(it.code,p,'upper'),rear:invAt(it.code,p,'rear')}})});save();render();break}
+    case 'confirmSt1':{const sh=getShip(ui.sheetId);if(!sh)break;if(!await askC(t('confirmAsk')))break;sh.items.forEach(it=>{const c=cntOf(it);c.ok=1;it.ready=Math.max(+it.ready||0,Math.min(+it.qty||0,+c.full||0))});sh.c1=Date.now();logEv(sh,'stage1',t('st1Done'));ui.stage=2;save();render();window.scrollTo(0,0);toast(t('st1Done'));break}
     case 'openDeliv':ui.tab='deliv';ui.delId=id;render();save();window.scrollTo(0,0);break;
     case 'closeDeliv':ui.delId=null;render();break;
     case 'addDeliv':ensureDeliv(s);s.delivs++;s.delDates.push(todayISO());ensureDeliv(s);save();render();break;
@@ -2252,6 +2400,10 @@ document.addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.dcell){const p=el.dataset.dcell.split('|');const sh=getShip(ui.delId);if(!sh)return;sh.items[+p[0]].deliv[+p[1]]=Math.max(0,parseInt(el.value)||0);refreshDel(sh);saveSoon();return}
+  if(el.dataset.c1){const [i,p,st]=el.dataset.c1.split('|');const sh=getShip(ui.sheetId);if(!sh)return;const c=cntOf(sh.items[+i]);(c.st[p]=c.st[p]||{})[st]=Math.max(0,parseInt(el.value)||0);refreshSt1(sh);saveSoon();return}
+  if(el.dataset.c1f!==undefined){const sh=getShip(ui.sheetId);if(!sh)return;cntOf(sh.items[+el.dataset.c1f]).full=Math.max(0,parseInt(el.value)||0);refreshSt1(sh);saveSoon();return}
+  if(el.dataset.rdy!==undefined){const sh=getShip(ui.sheetId);if(!sh)return;sh.items[+el.dataset.rdy].ready=Math.max(0,parseInt(el.value)||0);refreshSt3(sh);if(!sh.shipSeen&&readyTot(sh)>0){sh.shipSeen=1;toast(t('readyToast'))}saveSoon();return}
+  if(el.dataset.nt){const [f,i]=el.dataset.nt.split('|');const sh=getShip(ui.tab==='deliv'?ui.delId:ui.sheetId);if(!sh||!sh.items[+i])return;sh.items[+i][f]=el.value;saveSoon();return}
   if(el.dataset.cell){const [i,p,c]=el.dataset.cell.split('|');const s=getShip(ui.sheetId);if(!s)return;const it=s.items[+i];const val=Math.max(0,parseInt(el.value)||0);it.parts[p][+c]=val;refreshCalc(s);saveSoon();return}
   if(el.dataset.invmin){const r=state.inventory.find(x=>x.id===el.dataset.invmin);if(r){r.min=Math.max(0,parseInt(el.value)||0);saveSoon()}return}
   if(el.id==='mv-q'){ui.mvq=el.value;$('#mv-body').innerHTML=mvRows();return}
