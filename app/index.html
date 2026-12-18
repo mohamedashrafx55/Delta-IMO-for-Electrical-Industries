@@ -614,7 +614,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.3.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.3.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1020,6 +1020,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+ {v:'1.3.1',d:'2026-12-18',ar:['المزامنة بين الأجهزة اتربطت بسيرفر Delta IMO الخاص بالبرنامج'],en:['Device sync now connected to the dedicated Delta IMO server']},
 {v:'1.3.0',d:'2026-12-18',ar:["كل منتجات الموقع (100 صنف) بأكوادها داخل البرنامج", "3 مراحل داخل الشحنة: جرد المخزن ← خطة التصنيع والدورات ← المنتج التام", "الجاهز للشحن ينتقل تلقائيًا لقائمة الشحن والتصدير مع دفعات الشحن", "التسليم الكامل ينقل الشحنة إلى الشحنات المكتملة", "إشعار النسخة الاحتياطية خرج من الرئيسية ويظهر في الوقت المحدد فقط", "تبديل أماكن مربعات الرئيسية وإعادة تسمية القوائم", "جداول جديدة بتنسيق ثابت: الأرقام تحت أعمدتها دائمًا"],en:["All 100 website products with codes", "3 stages inside a shipment: stock count \u2192 manufacturing plan & cycles \u2192 finished product", "Ready goods move automatically to Shipping & Export with delivery batches", "Full delivery moves the shipment to Completed shipments", "Backup reminder removed from Home; shows only at the scheduled time", "Home tiles reordered; lists renamed", "New fixed-grid tables: numbers always line up under their columns"]},
  {v:'1.2.3',d:'2026-12-17',ar:['شاشة بداية هادئة واحترافية: اللوجو يظهر بنعومة مع توهج خفيف بدون صواعق'],en:['Calm, professional splash: logo fades in smoothly with a soft glow, no lightning effects']},
  {v:'1.2.2',d:'2026-12-17',ar:['شاشة بداية جديدة: لوجو دلتا إيمو بتوهج نيون وصواعق كهربائية زرقاء حول المثلث ووميض أحمر للبرق'],en:['New splash: Delta Imo logo with neon glow, blue electric arcs around the triangle and a red hot lightning bolt']},
@@ -1780,9 +1781,9 @@ async function scanOpen(cb){
 }
 
 /* ---------- realtime sync (Supabase: REST + Realtime websocket) ---------- */
-const SYNC_URL_DEF='https://yxqsquaymsblwykralna.supabase.co',SYNC_KEY_DEF='sb_publishable__IjNdFcVSbiGs12f07rUZg_7GT2virI';
+const SYNC_URL_DEF='https://kshumelhqbziknfgijuu.supabase.co',SYNC_KEY_DEF='sb_publishable_-XKl7gzcsAMompJ9990wsQ_F8--cf_Y',SYNC_URL_OLD='https://yxqsquaymsblwykralna.supabase.co';
 const SY={st:'off',pend:0,lat:0,last:0,err:'',off:0,ws:null,hb:null,rt:null,rtN:0,flushing:false,mass:false};
-function syCfg(){const c=state.settings.sync=state.settings.sync||{};if(!c.url)c.url=SYNC_URL_DEF;if(!c.key)c.key=SYNC_KEY_DEF;return c}
+function syCfg(){const c=state.settings.sync=state.settings.sync||{};if(c.url===SYNC_URL_OLD){c.url=SYNC_URL_DEF;c.key=SYNC_KEY_DEF}if(!c.url)c.url=SYNC_URL_DEF;if(!c.key)c.key=SYNC_KEY_DEF;return c}
 function lsj(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let SS=lsj('deltaimo.sync',{hashes:{},queue:{},cursor:0,linked:false});
