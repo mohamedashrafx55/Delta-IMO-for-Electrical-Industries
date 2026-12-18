@@ -41,6 +41,24 @@ const NB = {
       await LocalNotifications.schedule({ notifications: items });
     } catch (e) {}
   },
+  // التنبيه اليومي: جدولة 7 أيام قدّام بنغمة المستخدم (قناة إشعارات لكل نغمة)
+  async scheduleDaily(items, sound, chName) {
+    try {
+      const snd = sound || 'bell';
+      const ch = 'deltaimo-' + snd;
+      try { await LocalNotifications.createChannel({ id: ch, name: chName || 'Delta Imo', importance: snd === 'off' ? 3 : 4, visibility: 1, vibration: true, sound: snd === 'off' ? '' : 'deltaimo_' + snd + '.wav' }); } catch (e) {}
+      const pend = await LocalNotifications.getPending();
+      if (pend.notifications && pend.notifications.length) {
+        const old = pend.notifications.filter(n => n.id >= 9200 && n.id < 9300);
+        if (old.length) await LocalNotifications.cancel({ notifications: old.map(n => ({ id: n.id })) });
+      }
+      if (!items || !items.length) return;
+      let perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
+      if (perm.display !== 'granted') return;
+      await LocalNotifications.schedule({ notifications: items.slice(0, 14).map((r, i) => ({ id: 9200 + i, title: r.title, body: r.body, channelId: ch, schedule: { at: new Date(r.at), allowWhileIdle: true } })) });
+    } catch (e) {}
+  },
   bioOk: false,
   async bioAuth(reason) {
     await BiometricAuth.authenticate({

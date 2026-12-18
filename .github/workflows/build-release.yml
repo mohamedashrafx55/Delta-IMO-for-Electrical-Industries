@@ -68,6 +68,8 @@ jobs:
         run: |
           npx cap add android
           npm run android:assets
+      - name: Notification sounds
+        run: python3 scripts/gen-sounds.py
       - name: Keystore
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
