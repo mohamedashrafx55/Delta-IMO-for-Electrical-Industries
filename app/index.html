@@ -266,7 +266,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gr input.gnote{width:100%;padding:6px}
 .gr .rtn{width:100%;text-align:start;align-self:stretch}.gr .rtn .rte{min-height:44px;max-height:none;overflow:visible;padding:6px 8px;font-size:15px;line-height:1.6;border:1px solid var(--bd);border-radius:8px;background:var(--bg,transparent);white-space:pre-wrap;overflow-wrap:anywhere}
 .gr .rtn .rte:empty::before{content:attr(data-ph);opacity:.45}
-.gr .rtn .rte-tb{display:none;position:sticky;top:0;z-index:3;margin-bottom:4px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.gr .rtn:focus-within .rte-tb{display:flex}
+.gr .rtn .rte-tb{display:none;position:sticky;top:0;z-index:3;margin-bottom:4px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.gr .rtn:focus-within .rte-tb,.gr .rtn.tbk .rte-tb{display:flex}
 .gr .rtn .rte ul,.gr .rtn .rte ol{margin:2px 0;padding-inline-start:22px}
 .gr .rtn-ro{width:100%;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
 .gr>div:has(.rtn){align-items:flex-start}
@@ -629,7 +629,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.5.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.5.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1075,6 +1075,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.5.1',d:'2026-12-19',ar:["إصلاح على الموبايل: بعد كتابة ملاحظة في الشيت، أول ضغطة على زرار (زي تأكيد المرحلة) كانت بتضيع لأن شريط التنسيق يختفي ويحرّك الزرار", "فحص شامل للبرنامج على 4 مقاسات شاشة وبلغتين وثيمين من غير أي خطأ"],en:["Phone fix: after typing a sheet note, the first tap on a button (e.g. confirm stage) was lost because the formatting bar vanished and moved the button","Full check of the app on 4 screen sizes, 2 languages and 2 themes with no errors"]},
 {v:'1.5.0',d:'2026-12-19',ar:["إشعار التحديث بيظهر أول ما تدخل البرنامج لو فيه نسخة جديدة", "التنزيل جوه البرنامج بعداد مئوي", "أول ما التنزيل يخلص تفتح صفحة التثبيت لوحدها (أندرويد: شاشة التثبيت، ويندوز: معالج التثبيت)"],en:["Update notice shows right when you open the app if a new version exists", "Download happens inside the app with a percentage", "When the download finishes the installer opens automatically (Android: install screen, Windows: setup wizard)"]},
 {v:'1.4.0',d:'2026-12-19',ar:["مربعات الرئيسية أعرض وبتشغل مساحة أكبر من الصفحة", "صفحة الإعدادات على عمودين بدل مساحة فاضية", "خانة الملاحظات في الشيتات بقت محرر غني: خط وحجم ولون وتنقيط وترقيم، والنص كله ظاهر", "توحيد حجم ومحاذاة الأرقام في الجداول", "نظام إشعارات زي MSA: 8 نغمات + تنبيه يومي بساعة تحددها + زرار تجربة (على الموبايل بيشتغل والتطبيق مقفول)"],en:["Wider home tiles filling more of the page", "Settings page in two columns", "Sheet notes are now a rich editor: font, size, colour, bullets, numbering; full text visible", "Uniform number size and alignment in tables", "Notification system like MSA: 8 tones + daily alert at a chosen time + test button (works when the phone app is closed)"]},
  {v:'1.3.1',d:'2026-12-18',ar:['المزامنة بين الأجهزة اتربطت بسيرفر Delta IMO الخاص بالبرنامج'],en:['Device sync now connected to the dedicated Delta IMO server']},
@@ -1653,6 +1654,10 @@ function rteClear(id){const e=document.getElementById('rte-'+id);if(e)e.innerHTM
     if(cmd==='fontName')document.execCommand('styleWithCSS',false,false);
     document.execCommand(cmd,false,val||null)};
   document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.rte-tb button'))e.preventDefault()},true);
+  /* keep the note toolbar for a moment after blur so the layout does not jump between press and release (lost first tap on phones) */
+  const tbOff=w=>{w.classList.remove('tbk');clearTimeout(w._tbk)};
+  document.addEventListener('focusout',e=>{const w=e.target.closest&&e.target.closest('.rtn');if(!w||w.contains(e.relatedTarget))return;w.classList.add('tbk');clearTimeout(w._tbk);w._tbk=setTimeout(()=>tbOff(w),1500)},true);
+  document.addEventListener('click',()=>{setTimeout(()=>document.querySelectorAll('.rtn.tbk').forEach(tbOff),0)},true);
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const w=b.closest('.rte-w');if(!w)return;e.stopPropagation();run(w,b.dataset.rt)},true);
   document.addEventListener('change',e=>{const t0=e.target;if(!inRte(e))return;
     if(t0.dataset.rtsel){const w=t0.closest('.rte-w');run(w,t0.dataset.rtsel,t0.value)}},true);
