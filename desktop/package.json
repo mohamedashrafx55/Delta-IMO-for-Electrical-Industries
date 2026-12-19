@@ -10,7 +10,7 @@
   "build": {
     "appId": "com.deltaimo.production",
     "productName": "Delta Imo",
-    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": { "icon": "build/icon.ico", "target": [{ "target": "nsis", "arch": ["x64"] }] },
     "nsis": {

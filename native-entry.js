@@ -1,5 +1,5 @@
 // جسر بين البرنامج (HTML) وإمكانيات الموبايل الأصلية (Capacitor)
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
@@ -69,6 +69,16 @@ const NB = {
       androidSubtitle: 'تأكيد الهوية'
     });
   }
+};
+
+// تنزيل وتثبيت التحديث جوه البرنامج (إضافة أندرويد مكتوبة في prepare-android.js)
+const ApkInstaller = registerPlugin('ApkInstaller');
+NB.apk = {
+  canInstall: () => ApkInstaller.canInstall(),
+  openSettings: () => ApkInstaller.openSettings(),
+  download: (url) => ApkInstaller.download({ url }),
+  install: (path) => ApkInstaller.install({ path }),
+  onProgress: (cb) => ApkInstaller.addListener('progress', cb)
 };
 
 window.NativeBridge = NB;
