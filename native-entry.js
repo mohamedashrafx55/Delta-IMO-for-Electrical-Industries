@@ -36,7 +36,7 @@ const NB = {
         const on = { hour: h || 0, minute: m || 0 };
         if (r.freq === 'weekly') on.weekday = (+r.dow || 0) + 1;
         if (r.freq === 'monthly') on.day = Math.min(28, Math.max(1, +r.dom || 1));
-        return { id: 9100 + i, title: title || 'Delta Imo', body: body || '', schedule: { on, allowWhileIdle: true } };
+        return { id: 9100 + i, title: title || 'Delta Imo', body: body || '', smallIcon: 'ic_stat_deltaimo', largeIcon: 'ic_notif_large', iconColor: '#2139a8', schedule: { on, allowWhileIdle: true } };
       });
       await LocalNotifications.schedule({ notifications: items });
     } catch (e) {}
@@ -56,7 +56,7 @@ const NB = {
       let perm = await LocalNotifications.checkPermissions();
       if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
       if (perm.display !== 'granted') return;
-      await LocalNotifications.schedule({ notifications: items.slice(0, 14).map((r, i) => ({ id: 9200 + i, title: r.title, body: r.body, channelId: ch, schedule: { at: new Date(r.at), allowWhileIdle: true } })) });
+      await LocalNotifications.schedule({ notifications: items.slice(0, 14).map((r, i) => ({ id: 9200 + i, title: r.title, body: r.body, smallIcon: 'ic_stat_deltaimo', largeIcon: 'ic_notif_large', iconColor: '#2139a8', channelId: ch, schedule: { at: new Date(r.at), allowWhileIdle: true } })) });
     } catch (e) {}
   },
   bioOk: false,
@@ -84,7 +84,7 @@ NB.notifyNow = async (title, body, sound, chName) => {
   const snd = sound || 'bell';
   const ch = 'deltaimo-' + snd;
   try { await LocalNotifications.createChannel({ id: ch, name: chName || 'Delta Imo', importance: snd === 'off' ? 3 : 4, visibility: 1, vibration: true, sound: snd === 'off' ? '' : 'deltaimo_' + snd + '.wav' }); } catch (e) {}
-  await LocalNotifications.schedule({ notifications: [{ id: 9300 + Math.floor(Math.random() * 90), title: title || 'Delta Imo', body: body || '', channelId: ch, schedule: { at: new Date(Date.now() + 600), allowWhileIdle: true } }] });
+  await LocalNotifications.schedule({ notifications: [{ id: 9300 + Math.floor(Math.random() * 90), title: title || 'Delta Imo', body: body || '', smallIcon: 'ic_stat_deltaimo', largeIcon: 'ic_notif_large', iconColor: '#2139a8', channelId: ch, schedule: { at: new Date(Date.now() + 600), allowWhileIdle: true } }] });
 };
 NB.apk = {
   canInstall: () => ApkInstaller.canInstall(),

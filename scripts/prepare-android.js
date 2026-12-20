@@ -45,6 +45,14 @@ fs.writeFileSync(gp, g);
 console.log('android prepared: version', ver, 'code', code);
 
 // 3) إضافة ApkInstaller (تنزيل بعداد مئوي + فتح صفحة التثبيت) + تسجيلها في MainActivity
+// أيقونة الإشعارات: لوجو أبيض شفاف للشريط + لوجو ملوّن كبير
+const NOTIF = path.join(__dirname, '..', 'assets', 'notif');
+for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+  const dd = path.join(A, 'app/src/main/res/drawable-' + d); fs.mkdirSync(dd, { recursive: true });
+  fs.copyFileSync(path.join(NOTIF, 'ic_stat_deltaimo_' + d + '.png'), path.join(dd, 'ic_stat_deltaimo.png'));
+}
+const dn = path.join(A, 'app/src/main/res/drawable-nodpi'); fs.mkdirSync(dn, { recursive: true });
+fs.copyFileSync(path.join(NOTIF, 'ic_notif_large.png'), path.join(dn, 'ic_notif_large.png'));
 const xmlDir = path.join(A, 'app/src/main/res/xml'); fs.mkdirSync(xmlDir, { recursive: true });
 fs.writeFileSync(path.join(xmlDir, 'delta_update_paths.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<paths>\n    <cache-path name="updates" path="updates/" />\n</paths>\n');
 const jd = path.join(A, 'app/src/main/java/com/deltaimo/production'); fs.mkdirSync(jd, { recursive: true });

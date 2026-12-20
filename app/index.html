@@ -632,7 +632,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.5.3',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.5.4',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -997,7 +997,7 @@ function alertsLines(A){const l=[];A.late.slice(0,4).forEach(x=>l.push('• '+t(
 async function sysNotify(title,body,tag){try{
   if(window.NativeBridge&&NativeBridge.notifyNow){if(await notifState()!=='granted')return false;await NativeBridge.notifyNow(title,body,sndCur(),lang()==='ar'?'تنبيهات دلتا إيمو':'Delta Imo alerts');return true}
   if(!('Notification' in window)||Notification.permission!=='granted')return false;
-  const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration&&await navigator.serviceWorker.getRegistration();
+  let reg=null;try{reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration&&await navigator.serviceWorker.getRegistration()}catch(e){}
   if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:tag||'deltaimo',icon:LOGO_IMG});return true}
   new Notification(title,{body,tag:tag||'deltaimo',icon:LOGO_IMG});return true}catch(e){return false}}
 function dyModal(A){const l=alertsLines(A);openModal(`<div class="mbox"><div class="mh"><h2>🔔 ${t('ntDyTitle')}</h2></div><div class="note" style="white-space:pre-line;line-height:1.9">${A.n?esc((l.length?l:[alertsLine(A)]).join('\n')):t('ntDyClear')}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="dyClose">${t('ntClose')}</button>${A.n?`<button class="btn pri" data-act="dyOpen">${t('ntOpenAl')}</button>`:''}</div></div>`)}
@@ -1103,6 +1103,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.5.4',d:'2026-12-20',ar:["لوجو دلتا إيمو بقى بيظهر في كل الإشعارات: على الأندرويد (أيقونة صغيرة في الشريط + لوجو ملوّن كبير) وعلى الويندوز.","إشعار تذكير النسخ الاحتياطي بقى فيه اللوجو كمان.","إصلاح: إشعارات النسخة المكتبية (ويندوز) كانت مش بتظهر، دلوقتي بتظهر."],en:["The Delta Imo logo now appears in every notification: on Android (small status-bar icon + large colour logo) and on Windows.","The backup reminder notification now carries the logo too.","Fix: desktop (Windows) notifications were not showing; they now do."]},
 {v:'1.5.3',d:'2026-12-20',ar:["إصلاح التثبيت جوه البرنامج على الأندرويد: ظهرت رسالة «problem parsing the package»", "التنزيل بيتأكد إن ملف التحديث سليم وكامل وجهازك بيقدر يقراه قبل ما يفتح التثبيت", "التثبيت بقى بطريقة PackageInstaller الأصلية بدل رابط الملف، وأي فشل بيظهر سببه على الشاشة"],en:["Fixed in-app install on Android: «problem parsing the package» error","The download now checks the update file is complete, valid and readable by your phone before opening the installer","Install now uses the native PackageInstaller instead of a file link, and any failure shows its reason on screen"]},
 {v:'1.5.2',d:'2026-12-20',ar:["الهيدر في الموبايل نزل تحت شريط الحالة وبقى أكبر شوية، فالبيانات والزراير ظاهرة", "الأذونات: اللي اتسمح بيظهر «✅ مسموح» في مربع أخضر بدل زرار الطلب، وتتحدّث حالتها صح على الأندرويد", "إذن الإشعارات اشتغل على الأندرويد (كان مكتوب «غير مدعوم هنا») وزرار الإشعار التجريبي بيشتغل", "مسح بيانات التشغيل (الشحنات والعملاء والمخزن والسجل والمرفقات) من كل النسخ مرة واحدة، مع الإبقاء على قائمة المنتجات والإعدادات"],en:["On phones the header now sits below the status bar and is a bit taller so data and buttons are visible","Permissions: allowed ones show a green «✅ Allowed» box instead of the request button, with correct status on Android","Notification permission now works on Android (it said «Not supported here») and the test notification works","One-time wipe of operating data (shipments, customers, stock, log, attachments) on all copies, keeping the product list and settings"]},
 {v:'1.5.1',d:'2026-12-19',ar:["إصلاح على الموبايل: بعد كتابة ملاحظة في الشيت، أول ضغطة على زرار (زي تأكيد المرحلة) كانت بتضيع لأن شريط التنسيق يختفي ويحرّك الزرار", "فحص شامل للبرنامج على 4 مقاسات شاشة وبلغتين وثيمين من غير أي خطأ"],en:["Phone fix: after typing a sheet note, the first tap on a button (e.g. confirm stage) was lost because the formatting bar vanished and moved the button","Full check of the app on 4 screen sizes, 2 languages and 2 themes with no errors"]},
@@ -1835,7 +1836,7 @@ let _bkBarEl=null;
 function bkBar(show){if(_bkBarEl){_bkBarEl.remove();_bkBarEl=null}if(!show)return;const b=bkCfg();const d=document.createElement('div');d.className='bkbar';
   d.innerHTML=`<div><b>⏰ ${t('bkDue')}</b><div style="font-size:12px;opacity:.85">${t('bkOverdue')}: ${bkAgo(b.last)}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-act="bkNow">💾 ${t('bkNow')}</button><button class="btn sm" data-act="bkSnooze">${t('bkSnooze')}</button><button class="btn sm" data-act="bkClose">✕</button></div>`;
   document.body.appendChild(d);_bkBarEl=d}
-function bkNotify(){try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t('company')+' — '+t('bkDue'),{body:t('bkOverdue')+': '+bkAgo(bkCfg().last),tag:'bk'});n.onclick=()=>{try{window.focus()}catch(e){}}}}catch(e){}}
+function bkNotify(){try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t('company')+' — '+t('bkDue'),{body:t('bkOverdue')+': '+bkAgo(bkCfg().last),tag:'bk',icon:LOGO_IMG});n.onclick=()=>{try{window.focus()}catch(e){}}}}catch(e){}}
 function bkCheck(){if(!ui.authed)return;const b=bkCfg();if(b.mode==='auto'){bkAuto();return}const now=Date.now();if(now<(b.snoozeUntil||0))return;
   const d=bkDue().filter(x=>x.slot>(b.fired[x.r.id]||0)&&now-x.slot<=15*60*1000);if(!d.length)return;d.forEach(x=>b.fired[x.r.id]=x.slot);save();bkBar(true);bkNotify()}
 async function idbAll(){const d=await idb();return new Promise((res,rej)=>{const out=[];const r=d.transaction('f').objectStore('f').openCursor();r.onsuccess=()=>{const c=r.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};r.onerror=()=>rej(r.error)})}

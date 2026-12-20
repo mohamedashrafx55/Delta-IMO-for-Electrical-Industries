@@ -3,6 +3,16 @@
   "appName": "Delta Imo",
   "webDir": "www",
   "backgroundColor": "#0a2342",
-  "android": { "allowMixedContent": false },
-  "server": { "androidScheme": "https" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_deltaimo",
+      "iconColor": "#2139a8"
+    }
+  }
 }

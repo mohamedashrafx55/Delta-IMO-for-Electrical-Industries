@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 let win;
+app.setAppUserModelId('com.deltaimo.production');
 function create() {
   win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 420, minHeight: 600,
