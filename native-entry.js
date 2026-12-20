@@ -91,7 +91,8 @@ NB.apk = {
   openSettings: () => ApkInstaller.openSettings(),
   download: (url) => ApkInstaller.download({ url }),
   install: (path) => ApkInstaller.install({ path }),
-  onProgress: (cb) => ApkInstaller.addListener('progress', cb)
+  onProgress: (cb) => ApkInstaller.addListener('progress', cb),
+  onInstallError: (cb) => ApkInstaller.addListener('installError', cb)
 };
 
 window.NativeBridge = NB;
