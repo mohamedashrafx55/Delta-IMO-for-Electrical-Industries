@@ -201,6 +201,9 @@ header{background:var(--hd);color:var(--hdt);position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px}.brand b{font-size:16px}.brand small{display:block;opacity:.7;font-size:11px}
 .brand svg,.brand img{height:34px;width:auto}
 .hbtn{background:rgba(255,255,255,.12);border:0;color:inherit;border-radius:10px;padding:7px 12px;cursor:pointer}
+header{padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
+@media(max-width:700px){.hrow{padding:15px 14px 13px}.brand img,.brand svg{height:40px}.brand b{font-size:18px}.brand small{font-size:12px}.hbtn{padding:10px 12px;font-size:18px}}
+.pm.ok{display:inline-block;background:rgba(22,137,90,.14);border:1px solid var(--ok);color:var(--ok);padding:7px 14px;border-radius:10px;font-weight:700;white-space:nowrap}
 main{padding:16px;max-width:1300px;margin:0 auto}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
@@ -629,7 +632,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.5.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.5.2',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -658,7 +661,7 @@ const stL=s=>s==='done'?t('sDone'):s==='progress'?t('sProg'):t('sNew');
 const partL=p=>t(PL[p]);
 const nrm=s=>String(s==null?'':s).trim();
 const animLv=()=>(state&&state.settings&&state.settings.anim)||'full';
-function applyLook(){document.documentElement.lang=lang();document.documentElement.dir=lang()==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=state.settings.theme==='dark'?'dark':'light';document.title='Delta Imo';document.documentElement.dataset.anim=animLv()}
+function applyLook(){document.documentElement.lang=lang();document.documentElement.dir=lang()==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=state.settings.theme==='dark'?'dark':'light';document.title='Delta Imo';document.documentElement.dataset.anim=animLv();try{if(window.NativeBridge&&NativeBridge.barColor)NativeBridge.barColor(getComputedStyle(document.documentElement).getPropertyValue('--hd').trim())}catch(e){}}
 
 /* ===================== logo ===================== */
 const LOGO_RAW=`<svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d774"/><stop offset="1" stop-color="#c8900a"/></linearGradient></defs><path class="tri" d="M100 12 L186 160 L14 160 Z" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linejoin="round"/><path class="bolt" d="M108 52 L74 106 H98 L90 142 L128 86 H104 Z" fill="url(#gg)"/></svg>`;
@@ -932,28 +935,51 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCtx()});
 window.addEventListener('resize',closeCtxSoft);window.addEventListener('scroll',closeCtxSoft,true);
 
 /* ===================== permissions ===================== */
+const NP={s:null};
+async function notifState(){
+  try{
+    if(window.NativeBridge&&NativeBridge.notifPerm){NP.s=await NativeBridge.notifPerm();return NP.s}
+    if(!('Notification' in window)){NP.s='no';return'no'}
+    const p=Notification.permission;NP.s=p==='default'?'prompt':p;return NP.s
+  }catch(e){NP.s='unk';return'unk'}}
+async function notifAsk(){
+  try{
+    if(window.NativeBridge&&NativeBridge.notifAsk){NP.s=await NativeBridge.notifAsk();return NP.s}
+    if('Notification' in window)await Notification.requestPermission()
+  }catch(e){}
+  return notifState()}
+const notifOkSync=()=>NP.s==='granted'||(!(window.NativeBridge&&NativeBridge.notifPerm)&&('Notification' in window)&&Notification.permission==='granted');
+function ntBtn(){const b=document.querySelector('[data-act=dyPerm]');if(!b)return;const ok=notifOkSync();b.classList.toggle('pri',!ok);b.textContent='🔔 '+(ok?t('ntEnabled'):t('ntEnable'))}
 async function permState(k){
   try{
-    if(k==='camera'||k==='microphone'){if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return'no';try{const r=await navigator.permissions.query({name:k});return r.state}catch(e){return'unk'}}
-    if(k==='storage'){if(!(navigator.storage&&navigator.storage.persisted))return'no';return (await navigator.storage.persisted())?'granted':'prompt'}
-    if(k==='notif'){if(!('Notification' in window))return'no';return Notification.permission==='default'?'prompt':Notification.permission}
+    const nat=!!(window.NativeBridge&&NativeBridge.perms);const asked=(state.settings.permAsked||{})[k];
+    if(k==='camera'||k==='microphone'){
+      if(nat){const o=await NativeBridge.perms();if(o&&o[k])return'granted';return asked?'denied':'prompt'}
+      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return'no';
+      try{const r=await navigator.permissions.query({name:k});return r.state}catch(e){return (state.settings.permOk||{})[k]?'granted':'unk'}}
+    if(k==='storage'){if(nat||platId()==='windows')return'granted';if(!(navigator.storage&&navigator.storage.persisted))return'no';return (await navigator.storage.persisted())?'granted':'prompt'}
+    if(k==='notif'){const n=await notifState();return n==='prompt'&&asked?'denied':n}
     if(k==='bio')return bioSupported()?'granted':'no';
   }catch(e){}return'unk'}
 const permLabel=s=>({granted:t('permOk'),denied:t('permDenied'),prompt:t('permAsk'),no:t('permNo'),unk:t('permUnk')}[s]||t('permUnk'));
 async function permRefresh(){
-  for(const el of document.querySelectorAll('.pm[data-p]')){const s=await permState(el.dataset.p);el.textContent=permLabel(s);el.style.color=s==='granted'?'var(--ok)':s==='denied'?'var(--bad)':'var(--muted)';el.title=s==='denied'?t('permHow'):'';const b=el.parentElement.querySelector('[data-act=permReq]');if(b)b.style.display=(s==='granted'||s==='no')?'none':''}
-}
+  for(const el of document.querySelectorAll('.pm[data-p]')){const s=await permState(el.dataset.p);const ok=s==='granted';
+    el.textContent=permLabel(s);el.className='pm'+(ok?' ok':'');el.style.color=ok?'':s==='denied'?'var(--bad)':'var(--muted)';el.title=s==='denied'?t('permHow'):'';
+    const b=el.parentElement.querySelector('[data-act=permReq]');if(b)b.style.display=(ok||s==='no')?'none':''}
+  ntBtn()}
 async function permReq(k){
   const ks=k==='all'?['camera','microphone','storage','notif']:[k];let denied=false;
+  const pa=state.settings.permAsked=state.settings.permAsked||{},po=state.settings.permOk=state.settings.permOk||{};
   for(const x of ks){
     try{
-      if(x==='camera'){const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(tr=>tr.stop())}
-      else if(x==='microphone'){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(tr=>tr.stop())}
+      if(x==='camera'){const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(tr=>tr.stop());po.camera=1}
+      else if(x==='microphone'){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(tr=>tr.stop());po.microphone=1}
       else if(x==='storage'){if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}
-      else if(x==='notif'){if('Notification' in window)await Notification.requestPermission()}
+      else if(x==='notif'){const n=await notifAsk();if(n!=='granted')denied=true}
     }catch(e){denied=true}
-  }
-  await permRefresh();toast(denied?t('permHow'):t('permDone'));
+    pa[x]=1}
+  save();await permRefresh();toast(denied?t('permHow'):t('permDone'));
+  try{if(window.NativeBridge&&NativeBridge.scheduleDaily)dySchedNative()}catch(e){}
 }
 
 /* ---------- notification sounds + daily alert (same tones as My Smart Assistant) ---------- */
@@ -968,7 +994,9 @@ function sndPlay(id){id=id||sndCur();if(id==='off')return;const sp=SND_SPEC.find
 function dyCfg(){const d=state.settings.daily=state.settings.daily||{on:false,time:'08:00'};if(!d.time)d.time='08:00';return d}
 function alertsLine(A){const parts=[];if(A.late.length)parts.push(t('ntBody')+': '+A.late.length);if(A.soon.length)parts.push(t('ntSoon')+': '+A.soon.length);if(A.lag.length)parts.push(t('ntLag')+': '+A.lag.length);if(A.low.length)parts.push(t('ntLow')+': '+A.low.length);return parts.join(' · ')}
 function alertsLines(A){const l=[];A.late.slice(0,4).forEach(x=>l.push('• '+t('ntBody')+': '+(x.s.code||'')+' '+(x.s.customer&&x.s.customer.name||'')));A.soon.slice(0,3).forEach(x=>l.push('• '+t('ntSoon')+': '+(x.s.code||'')));if(A.lag.length)l.push('• '+t('ntLag')+': '+A.lag.length);if(A.low.length)l.push('• '+t('ntLow')+': '+A.low.length);return l}
-async function sysNotify(title,body,tag){try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
+async function sysNotify(title,body,tag){try{
+  if(window.NativeBridge&&NativeBridge.notifyNow){if(await notifState()!=='granted')return false;await NativeBridge.notifyNow(title,body,sndCur(),lang()==='ar'?'تنبيهات دلتا إيمو':'Delta Imo alerts');return true}
+  if(!('Notification' in window)||Notification.permission!=='granted')return false;
   const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration&&await navigator.serviceWorker.getRegistration();
   if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:tag||'deltaimo',icon:LOGO_IMG});return true}
   new Notification(title,{body,tag:tag||'deltaimo',icon:LOGO_IMG});return true}catch(e){return false}}
@@ -982,7 +1010,7 @@ setInterval(()=>{try{dyTick()}catch(e){}},20000);
 let _dyT=0;function dySchedNative(){clearTimeout(_dyT);_dyT=setTimeout(()=>{try{if(!(window.NativeBridge&&NativeBridge.scheduleDaily))return;const d=dyCfg();const A=alertsData();const m=/(\d\d):(\d\d)/.exec(d.time||'08:00')||['','08','00'];const items=[];
   if(d.on)for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()+i);x.setHours(+m[1],+m[2],0,0);if(x.getTime()<Date.now()+4000)continue;items.push({at:x.getTime(),title:t('ntTitle'),body:alertsLine(A)||t('ntDyClear')})}
   NativeBridge.scheduleDaily(items,sndCur(),lang()==='ar'?'تنبيهات دلتا إيمو':'Delta Imo alerts')}catch(e){}},1500)}
-function ntCard(){const d=dyCfg(),cur=sndCur(),native=!!(window.NativeBridge&&NativeBridge.scheduleDaily);const perm=('Notification' in window)&&Notification.permission==='granted';
+function ntCard(){const d=dyCfg(),cur=sndCur(),native=!!(window.NativeBridge&&NativeBridge.scheduleDaily);const perm=notifOkSync();
   const sb=(id,l)=>`<button type="button" class="snd${cur===id?' on':''}" data-snd="${id}"><span>${esc(l)}</span>${id==='off'?'':`<i data-sndp="${id}" role="button" aria-label="play">▶</i>`}</button>`;
   return `<div class="card" id="ntcard"><h3>🔔 ${t('ntSet')}</h3>
   <div class="row" style="margin-bottom:10px"><button class="btn sm ${perm?'':'pri'}" data-act="dyPerm">🔔 ${perm?t('ntEnabled'):t('ntEnable')}</button><button class="btn sm" data-act="dyTest">${t('ntTest')}</button></div>
@@ -995,11 +1023,11 @@ document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closes
 
 function notifyAlerts(force){
   try{
-    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    if(!notifOkSync())return;
     if(!force&&dyCfg().on)return;
     const A=alertsData();if(!A.n&&!force)return;if(!force&&state.settings.lastNotif===todayISO())return;sndPlay();
     const parts=[];if(A.late.length)parts.push(t('ntBody')+': '+A.late.length);if(A.soon.length)parts.push(t('ntSoon')+': '+A.soon.length);if(A.lag.length)parts.push(t('ntLag')+': '+A.lag.length);if(A.low.length)parts.push(t('ntLow')+': '+A.low.length);
-    new Notification(t('ntTitle'),{body:parts.join(' · ')||'✓',icon:LOGO_IMG});
+    sysNotify(t('ntTitle'),parts.join(' · ')||'✓','deltaimo-alerts');
     if(!force){state.settings.lastNotif=todayISO();save()}
   }catch(e){}
 }
@@ -1075,6 +1103,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.5.2',d:'2026-12-20',ar:["الهيدر في الموبايل نزل تحت شريط الحالة وبقى أكبر شوية، فالبيانات والزراير ظاهرة", "الأذونات: اللي اتسمح بيظهر «✅ مسموح» في مربع أخضر بدل زرار الطلب، وتتحدّث حالتها صح على الأندرويد", "إذن الإشعارات اشتغل على الأندرويد (كان مكتوب «غير مدعوم هنا») وزرار الإشعار التجريبي بيشتغل", "مسح بيانات التشغيل (الشحنات والعملاء والمخزن والسجل والمرفقات) من كل النسخ مرة واحدة، مع الإبقاء على قائمة المنتجات والإعدادات"],en:["On phones the header now sits below the status bar and is a bit taller so data and buttons are visible","Permissions: allowed ones show a green «✅ Allowed» box instead of the request button, with correct status on Android","Notification permission now works on Android (it said «Not supported here») and the test notification works","One-time wipe of operating data (shipments, customers, stock, log, attachments) on all copies, keeping the product list and settings"]},
 {v:'1.5.1',d:'2026-12-19',ar:["إصلاح على الموبايل: بعد كتابة ملاحظة في الشيت، أول ضغطة على زرار (زي تأكيد المرحلة) كانت بتضيع لأن شريط التنسيق يختفي ويحرّك الزرار", "فحص شامل للبرنامج على 4 مقاسات شاشة وبلغتين وثيمين من غير أي خطأ"],en:["Phone fix: after typing a sheet note, the first tap on a button (e.g. confirm stage) was lost because the formatting bar vanished and moved the button","Full check of the app on 4 screen sizes, 2 languages and 2 themes with no errors"]},
 {v:'1.5.0',d:'2026-12-19',ar:["إشعار التحديث بيظهر أول ما تدخل البرنامج لو فيه نسخة جديدة", "التنزيل جوه البرنامج بعداد مئوي", "أول ما التنزيل يخلص تفتح صفحة التثبيت لوحدها (أندرويد: شاشة التثبيت، ويندوز: معالج التثبيت)"],en:["Update notice shows right when you open the app if a new version exists", "Download happens inside the app with a percentage", "When the download finishes the installer opens automatically (Android: install screen, Windows: setup wizard)"]},
 {v:'1.4.0',d:'2026-12-19',ar:["مربعات الرئيسية أعرض وبتشغل مساحة أكبر من الصفحة", "صفحة الإعدادات على عمودين بدل مساحة فاضية", "خانة الملاحظات في الشيتات بقت محرر غني: خط وحجم ولون وتنقيط وترقيم، والنص كله ظاهر", "توحيد حجم ومحاذاة الأرقام في الجداول", "نظام إشعارات زي MSA: 8 نغمات + تنبيه يومي بساعة تحددها + زرار تجربة (على الموبايل بيشتغل والتطبيق مقفول)"],en:["Wider home tiles filling more of the page", "Settings page in two columns", "Sheet notes are now a rich editor: font, size, colour, bullets, numbering; full text visible", "Uniform number size and alignment in tables", "Notification system like MSA: 8 tones + daily alert at a chosen time + test button (works when the phone app is closed)"]},
@@ -1813,7 +1842,7 @@ async function bkBuild(full){const o={app:'DeltaImo',ver:APP_VERSION,ts:Date.now
 async function bkExport(full){toast(t('bkBusy'));try{const txt=await bkBuild(full);const b=bkCfg();b.last=Date.now();b.snoozeUntil=0;save();bkBar(false);
   download('DeltaImo-backup-'+(full?'FULL-':'')+todayISO()+'.json',txt,'application/json');toast(t('bkDone'));if(ui.tab==='settings')render();else if(ui.tab==='home')render()}catch(e){toast(t('saveErr'))}}
 async function bkRestoreText(txt){const o=JSON.parse(txt);if(!o.state||!Array.isArray(o.state.shipments))throw 0;
-  state=Object.assign(defState(),o.state);state.settings=Object.assign(defState().settings,o.state.settings||{});migrateState();if(o.logo){logo=o.logo;try{localStorage.setItem(LOGOKEY,logo)}catch(x){}}
+  state=Object.assign(defState(),o.state);state.settings=Object.assign(defState().settings,o.state.settings||{});state.wipeId=WIPE_ID;migrateState();if(o.logo){logo=o.logo;try{localStorage.setItem(LOGOKEY,logo)}catch(x){}}
   if(o.blobs){for(const k of Object.keys(o.blobs)){try{const r=await fetch(o.blobs[k]);await idbPut(k,await r.blob())}catch(e){}}}
   save();render()}
 async function bkAuto(){const b=bkCfg();if(b.mode!=='auto')return;const now=Date.now();if(now-b.lastSnap<b.autoHrs*36e5)return;b.lastSnap=now;
@@ -2381,11 +2410,11 @@ document.addEventListener('click',async e=>{
     case 'updGo':updGo();break;
     case 'updOpen':openUrl(el.dataset.u);break;
     case 'permReq':permReq(v);break;
-    case 'dyPerm':{try{if('Notification' in window)await Notification.requestPermission()}catch(e){}if(window.NativeBridge&&NativeBridge.scheduleDaily)dySchedNative();render();break}
+    case 'dyPerm':{await notifAsk();if(window.NativeBridge&&NativeBridge.scheduleDaily)dySchedNative();render();break}
     case 'dyTest':{sndPlay();const A=alertsData();const ok=await sysNotify(t('ntTitle'),alertsLine(A)||t('ntTestBody'),'deltaimo-test');if(!ok){toast(t('ntNoPerm'));dyModal(A)}else toast(t('ntTestBody'));break}
     case 'dyClose':closeModal();break;
     case 'dyOpen':closeModal();ui.tab='alerts';render();break;
-    case 'permTest':if('Notification' in window&&Notification.permission==='granted')notifyAlerts(true);else permReq('notif');break;
+    case 'permTest':if(notifOkSync())notifyAlerts(true);else permReq('notif');break;
     case 'bioOn':bioEnroll();break;
     case 'bioOff':state.bio=null;save();toast(t('bioOff'));render();break;
     case 'chPw':{const o=$('#pw-old').value,n=$('#pw-new').value;if(await hashPw(o,state.auth.salt)!==state.auth.hash)return toast(t('wrongPw'));if(n.length<4)return toast(t('pwShort'));const salt=newSalt();state.auth={salt,hash:await hashPw(n,salt)};save();toast(t('pwChanged'));render();break}
@@ -2409,7 +2438,7 @@ document.addEventListener('click',async e=>{
     case 'bkMode':{const b=bkCfg();b.mode=v;if(v==='auto'){b.lastSnap=0;bkBar(false)}save();bkSchedNative();render();if(v==='auto')bkAuto().then(()=>bkSnapsRender());break}
     case 'bkAddRem':{bkCfg().reminders.push({id:'r'+Date.now().toString(36),freq:'daily',time:'12:00',on:true});save();bkSchedNative();render();break}
     case 'bkDelRem':{bkCfg().reminders.splice(+id,1);save();bkSchedNative();render();break}
-    case 'bkPerm':{try{if('Notification' in window)await Notification.requestPermission();if(window.NativeBridge&&NativeBridge.scheduleReminders)bkSchedNative()}catch(e){}toast(t('saved'));break}
+    case 'bkPerm':{try{await notifAsk();if(window.NativeBridge&&NativeBridge.scheduleReminders)bkSchedNative()}catch(e){}toast(t('saved'));break}
     case 'bkTest':{bkNotify();bkBar(true);break}
     case 'bkSnapDl':{const x=await idbGet(id);if(x)download('DeltaImo-snapshot-'+dayOf(+String(id).slice(5))+'.json',x,'application/json');break}
     case 'bkSnapRestore':{if(!await askC(t('bkAskRestore')))break;if(SS.linked&&!await askC(t('syRestoreWarn')))break;const x=await idbGet(id);try{await bkRestoreText(x);toast(t('importOk'))}catch(e){toast(t('importBad'))}break}
@@ -2519,7 +2548,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='st-repo'){state.settings.updRepo=e.target.value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'');saveSoon()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-updauto'){state.settings.updAuto=e.target.checked;save();return}
-  if(e.target&&e.target.id==='dy-on'){const d=dyCfg();d.on=e.target.checked;state.settings.dyLast='';save();if(d.on&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});dySchedNative();return}
+  if(e.target&&e.target.id==='dy-on'){const d=dyCfg();d.on=e.target.checked;state.settings.dyLast='';save();if(d.on&&!notifOkSync())notifAsk().then(()=>{dySchedNative();ntBtn()}).catch(()=>{});dySchedNative();return}
   if(e.target&&e.target.id==='dy-time'){const d=dyCfg();d.time=e.target.value||'08:00';state.settings.dyLast='';save();dySchedNative();return}
   const el=e.target;
   if(el.id==='pp-file'||el.id==='pp-cam'){const fs=[...el.files],cd=el.dataset.code;el.value='';addProdPhotos(cd,fs);return}
@@ -2563,8 +2592,23 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='st-updauto'){
   if(el.id==='bk-hrs'){bkCfg().autoHrs=Math.max(1,parseInt(el.value)||12);saveSoon();return}
 });
 
+/* ===================== one-time data wipe (2026-12-19) ===================== */
+const WIPE_ID='w20261219';
+function wipeOnce(){
+  if(state.wipeId===WIPE_ID)return;
+  try{
+    const fileIds=[];state.shipments.forEach(x=>(x.files||[]).forEach(f=>fileIds.push(f.id)));
+    const keys=Object.keys(SS.hashes||{}).filter(k=>!k.startsWith('cat|')&&!k.startsWith('meta|')&&SS.hashes[k]!=='x');
+    Object.keys(SS.queue||{}).forEach(k=>{if(!k.startsWith('cat|'))delete SS.queue[k]});
+    state.shipments=[];state.inventory=[];state.events=[];state.moves=[];state.folders=[];state.custMeta={};state.counter=0;
+    state.settings.lastNotif='';state.settings.dyLast='';
+    state.wipeId=WIPE_ID;save0();
+    if(SS.linked&&keys.length)syDelKeys(keys,nowS());else saveSS();
+    (async()=>{try{for(const id of fileIds)await idbDel(id);const all=await idbAll();for(const r of all){if(String(r[0]).startsWith('snap:'))await idbDel(r[0])}}catch(e){}})();
+  }catch(e){}
+}
 /* ===================== boot ===================== */
-applyLook();initSplash();setInterval(tickClock,20000);
+wipeOnce();applyLook();initSplash();setInterval(tickClock,20000);notifState().catch(()=>{});window.addEventListener('nativeready',()=>{try{applyLook();notifState().then(()=>{if(ui.tab==='settings')permRefresh()})}catch(e){}});
 </script>
 </body>
 </html>

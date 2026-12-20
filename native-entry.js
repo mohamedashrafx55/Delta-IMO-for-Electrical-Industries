@@ -73,6 +73,19 @@ const NB = {
 
 // تنزيل وتثبيت التحديث جوه البرنامج (إضافة أندرويد مكتوبة في prepare-android.js)
 const ApkInstaller = registerPlugin('ApkInstaller');
+// حالة الأذونات الحقيقية على الأندرويد + الإشعارات + لون أشرطة النظام
+NB.perms = () => ApkInstaller.perms();
+NB.barColor = (c) => ApkInstaller.barColor({ color: c }).catch(() => {});
+const mapN = (d) => (d === 'granted' ? 'granted' : d === 'denied' ? 'denied' : 'prompt');
+NB.notifPerm = async () => { const r = await LocalNotifications.checkPermissions(); return mapN(r.display); };
+NB.notifAsk = async () => { const r = await LocalNotifications.requestPermissions(); return mapN(r.display); };
+// إشعار فوري (اختبار / تنبيه والبرنامج مفتوح) بنغمة المستخدم
+NB.notifyNow = async (title, body, sound, chName) => {
+  const snd = sound || 'bell';
+  const ch = 'deltaimo-' + snd;
+  try { await LocalNotifications.createChannel({ id: ch, name: chName || 'Delta Imo', importance: snd === 'off' ? 3 : 4, visibility: 1, vibration: true, sound: snd === 'off' ? '' : 'deltaimo_' + snd + '.wav' }); } catch (e) {}
+  await LocalNotifications.schedule({ notifications: [{ id: 9300 + Math.floor(Math.random() * 90), title: title || 'Delta Imo', body: body || '', channelId: ch, schedule: { at: new Date(Date.now() + 600), allowWhileIdle: true } }] });
+};
 NB.apk = {
   canInstall: () => ApkInstaller.canInstall(),
   openSettings: () => ApkInstaller.openSettings(),

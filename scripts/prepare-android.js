@@ -49,7 +49,13 @@ fs.writeFileSync(path.join(xmlDir, 'delta_update_paths.xml'), '<?xml version="1.
 const jd = path.join(A, 'app/src/main/java/com/deltaimo/production'); fs.mkdirSync(jd, { recursive: true });
 fs.writeFileSync(path.join(jd, 'MainActivity.java'), `package com.deltaimo.production;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -57,15 +63,34 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ApkInstaller.class);
         super.onCreate(savedInstanceState);
+        try {
+            // الواجهة تبدأ تحت شريط الحالة وفوق شريط التنقل (وفوق الكيبورد) بدل ما تتغطى بيهم
+            WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+            getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0b2a4a"));
+            try { getWindow().setStatusBarColor(Color.TRANSPARENT); getWindow().setNavigationBarColor(Color.TRANSPARENT); } catch (Throwable ignored) {}
+            androidx.core.view.WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (c != null) { c.setAppearanceLightStatusBars(false); c.setAppearanceLightNavigationBars(false); }
+            View root = findViewById(android.R.id.content);
+            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                Insets i = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(root);
+        } catch (Throwable ignored) {}
     }
 }
 `);
 fs.writeFileSync(path.join(jd, 'ApkInstaller.java'), `package com.deltaimo.production;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -82,6 +107,26 @@ import java.net.URL;
 @CapacitorPlugin(name = "ApkInstaller")
 public class ApkInstaller extends Plugin {
     private volatile boolean busy = false;
+
+    @PluginMethod
+    public void perms(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("camera", ContextCompat.checkSelfPermission(getContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED);
+        r.put("microphone", ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void barColor(final PluginCall call) {
+        final String c = call.getString("color", "#0b2a4a");
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try { getActivity().getWindow().getDecorView().setBackgroundColor(Color.parseColor(c)); } catch (Throwable ignored) {}
+                call.resolve();
+            }
+        });
+    }
 
     @PluginMethod
     public void canInstall(PluginCall call) {
