@@ -635,7 +635,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.7.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.7.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1106,6 +1106,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.7.1',d:'2026-12-21',ar:["فحص شامل: كل الاختبارات عدّت (نسخ احتياطي قديم وجديد، مزامنة، 16 تركيبة شاشة، عربي/إنجليزي، فاتح/داكن).","تحسين أمان داخلي لتسجيل اسم المستخدم أثناء فتح البرنامج."],en:["Full check: all tests passed (old and new backups, sync, 16 screen combinations, Arabic/English, light/dark).","Internal hardening for recording the username during app start."]},
 {v:'1.7.0',d:'2026-12-20',ar:["كل عملية بتتسجّل باسم المستخدم (من الإعدادات): الدورات والتجميع والتسليم والمرفوض والأحداث.","سجل الأيام: اسم المستخدم جنب كل حركة، وفلتر «بواسطة» لعرض شغل شخص واحد، وعمود المستخدم في الـ CSV.","التقارير: كارت «حسب المستخدم» (تصنيع / تجميع / تسليم / مرفوض لكل شخص).","اسم من أنشأ الشحنة في تفاصيلها، واسم صاحب كل دورة تحت تاريخها."],en:["Every action is now recorded with the username (Settings): cycles, assembly, deliveries, rejects and events.","Daily log: username beside each entry, a By filter to see one person's work, and a user column in CSV.","Reports: a By user card (manufacturing / assembly / delivery / rejects per person).","Who created a shipment is shown in its details, and the owner of each cycle appears under its date."]},
 {v:'1.6.0',d:'2026-12-20',ar:["دورات التصنيع: اختيار الشفت (صباحي / ليلي) لكل دورة، وإجمالي القطع المصنّعة لكل شفت.","المنتج التام بقى على دورات تجميع: لكل دورة تاريخ وشفت وكمية لكل صنف، وإجمالي كل شفت.","أزرار «دورة ليلية (أمس)» لتسجيل شغل الشفت الليلي صباح اليوم التالي بتاريخ أمس.","تقدر تعدّل تاريخ أو شفت أو كمية أي دورة، والتقارير وسجل الأيام بتتحدث تلقائيًا حسب الشفت.","التقارير: كارت «حسب الشفت» ومؤشر المنتج التام المجمّع."],en:["Manufacturing cycles: choose the shift (morning / night) per cycle, with parts made per shift.","Finished products are now recorded in assembly cycles: date, shift and quantity per item, with per-shift totals.","\"Night cycle (yesterday)\" buttons to log the night shift next morning with yesterday's date.","Edit the date, shift or quantity of any cycle; reports and the daily log update automatically by shift.","Reports: a By-shift card and a finished-assembled KPI."]},
 {v:'1.5.4',d:'2026-12-20',ar:["لوجو دلتا إيمو بقى بيظهر في كل الإشعارات: على الأندرويد (أيقونة صغيرة في الشريط + لوجو ملوّن كبير) وعلى الويندوز.","إشعار تذكير النسخ الاحتياطي بقى فيه اللوجو كمان.","إصلاح: إشعارات النسخة المكتبية (ويندوز) كانت مش بتظهر، دلوقتي بتظهر."],en:["The Delta Imo logo now appears in every notification: on Android (small status-bar icon + large colour logo) and on Windows.","The backup reminder notification now carries the logo too.","Fix: desktop (Windows) notifications were not showing; they now do."]},
@@ -1460,7 +1461,7 @@ const mkReq=(it,p)=>(it.cnt&&it.cnt.ok)?needCalc(it,p):(+it.qty||0);
 function cntOf(it){it.cnt=it.cnt||{full:0,st:{},ok:0};it.cnt.st=it.cnt.st||{};return it.cnt}
 function needCalc(it,p){const c=it.cnt||{},st=(c.st&&c.st[p])||{};return Math.max(0,(+it.qty||0)-(+c.full||0)-(+st.upper||0)-(+st.rear||0))}
 const readyTot=s=>s.items.reduce((a,it)=>a+(+it.ready||0),0);
-const me=()=>String((state.settings&&state.settings.username)||'').trim();
+function me(){return String((state&&state.settings&&state.settings.username)||'').trim()}
 function stampBy(s,key,c){s[key]=s[key]||[];while(s[key].length<=c)s[key].push('');s[key][c]=me()}
 const byTag=(s,key,c)=>{const n=(s[key]||[])[c];return n?`<div class="by">👤 ${esc(n)}</div>`:''};
 const shK=k=>k==='m'||k==='n'?k:'x';
