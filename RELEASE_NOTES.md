@@ -1,10 +1,8 @@
-# Delta Imo Production v1.9.0
+# Delta Imo Production v1.9.1
 
-## الجديد — مهام وملاحظات
-- قسم جديد «📝 مهام وملاحظات» (من الشاشة الرئيسية) زي برنامج MSA: قائمة، لوحة (سحب وإفلات بين الأعمدة)، تقويم شهري، وملاحظات ملوّنة.
-- المهمة: أولوية، حالة، بداية وديدلاين، تنبيه (قبلها بدقائق/ساعات/يوم أو وقت مخصص)، تكرار يومي/أسبوعي/شهري، مهام فرعية بعلامات، وسوم، ومرفقات (صور/مستندات/فيديو/صوت).
-- تنبيهات بصوت وإشعار؛ على الأندرويد بتشتغل والتطبيق مقفول.
-- بتتزامن بين الأجهزة وبتتسجّل في سجل العمليات.
+## تعديل — خصوصية المهام والملاحظات
+- «مهام وملاحظات» بقت خاصة بكل مستخدم: اللي بتكتبه ما بيظهرش عند زمايلك ولا بيتزامن لأجهزتهم، وبيتزامن بين أجهزتك إنت بس (بنفس اسم المستخدم).
+- سجل العمليات بيسجّل حركة المهام من غير عنوان المهمة.
 
-## New — Tasks & notes
-Task list, board, calendar and notes like MSA, with reminders, repeat, sub-tasks, tags, attachments, sync and history logging.
+## Changed — Tasks & notes are private
+Your tasks and notes no longer appear on or sync to colleagues' devices; they sync only across your own devices. History records task actions without titles.

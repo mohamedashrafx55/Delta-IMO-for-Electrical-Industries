@@ -667,7 +667,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.9.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.9.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1139,6 +1139,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.9.1',d:'2026-12-23',ar:["المهام والملاحظات بقت خاصة بكل مستخدم: اللي بتكتبه ما بيظهرش عند زمايلك ولا بيتزامن لأجهزتهم (بيتزامن بين أجهزتك إنت بس).","سجل العمليات بيسجّل حركة المهام من غير عنوان المهمة علشان الخصوصية."],en:["Tasks & notes are now private per user: yours never appear on or sync to colleagues' devices (they sync only between your own devices).","The operations history records task actions without the task title, for privacy."]},
 {v:'1.9.0',d:'2026-12-22',ar:["قسم جديد «مهام وملاحظات» زي برنامج MSA: قائمة، لوحة (كانبان بالسحب)، تقويم شهري، وملاحظات ملوّنة.","كل مهمة: أولوية، حالة، بداية وديدلاين، تنبيه (قبلها بدقائق/ساعات/يوم أو وقت مخصص)، تكرار يومي/أسبوعي/شهري، مهام فرعية بعلامات، وسوم، ومرفقات (صور/مستندات/فيديو/صوت).","تنبيهات المهام بصوت وإشعار، وعلى الأندرويد بتشتغل حتى والتطبيق مقفول.","المهام والملاحظات بتتزامن بين الأجهزة وبتتسجّل في سجل العمليات."],en:["New «Tasks & notes» section like MSA: list, board (drag & drop), month calendar and colored notes.","Each task: priority, status, start and deadline, reminder (minutes/hours/day before or custom time), daily/weekly/monthly repeat, sub-tasks, tags and attachments.","Task reminders with sound and notification; on Android they also fire while the app is closed.","Tasks and notes sync across devices and are recorded in the operations history."]},
 {v:'1.8.0',d:'2026-12-21',ar:["سجل العمليات (History): كل حركة في البرنامج بتتسجّل باسم المستخدم + التاريخ + اليوم + الوقت.","أي تعديل على دورة بيتكتب بالتفصيل: «فلان عدّل كمية الدورة رقم 3 في الشحنة SH-0012 · العميل: المنتج X — الجزء — من 5 إلى 8»، وكذلك تعديل التاريخ والشفت.","بيسجّل: إنشاء/تعديل/حذف الشحنات، بدء وإنهاء وإعادة فتح، الدورات (تصنيع / تجميع / تسليم) إضافة وحذف وتعديل، الجرد، المرفوض، الملاحظات والمرفقات، العملاء، المخزن، المجلدات، الإعدادات، الدخول والقفل، المزامنة، النسخ الاحتياطي، التصدير والطباعة والمشاركة.","شاشة جديدة: السجل ← سجل العمليات، فيها بحث وفلتر بالتاريخ والمستخدم والنوع والشحنة، وتصدير CSV بالتفاصيل (قبل/بعد).","السجل بيتزامن بين الأجهزة ومخزّن بشكل منفصل عن بيانات الشحنات."],en:["Operations history: every action in the app is recorded with the user, date, day and time.","Any edit to a cycle is written in detail: \"X edited the quantity of cycle #3 in shipment SH-0012 · customer: item — part — from 5 to 8\", and likewise date and shift edits.","Records: creating/editing/deleting shipments, start/finish/reopen, cycles (manufacturing / assembly / delivery) add, delete and edit, stock count, rejects, notes and files, customers, inventory, folders, settings, login and lock, sync, backup, export/print/share.","New screen: Log → Operations history with search and filters by date, user, type and shipment, and CSV export with before/after values.","The history syncs across devices and is stored separately from shipment data."]},
 {v:'1.7.1',d:'2026-12-21',ar:["فحص شامل: كل الاختبارات عدّت (نسخ احتياطي قديم وجديد، مزامنة، 16 تركيبة شاشة، عربي/إنجليزي، فاتح/داكن).","تحسين أمان داخلي لتسجيل اسم المستخدم أثناء فتح البرنامج."],en:["Full check: all tests passed (old and new backups, sync, 16 screen combinations, Arabic/English, light/dark).","Internal hardening for recording the username during app start."]},
@@ -1988,7 +1989,7 @@ function syOn(){const c=state.settings.sync;return !!(c&&c.on&&SA&&SA.access)}
 function syDocs(){const m=new Map();const put=(k,i,o)=>m.set(k+'|'+i,o);
   state.shipments.forEach(x=>put('ship',x.id,x));(state.inventory||[]).forEach(x=>put('inv',x.id,x));(state.catalog||[]).forEach(x=>put('cat',x.code,x));
   (state.folders||[]).forEach(x=>put('fold',x.id,x));Object.keys(state.custMeta||{}).forEach(k=>put('cm',k,state.custMeta[k]));
-  (state.moves||[]).forEach(x=>put('mv',x.id,x));(state.events||[]).forEach(x=>put('ev',x.id,x));(state.tasks||[]).forEach(x=>put('tk',x.id,x));put('meta','counter',{n:state.counter||0});return m}
+  (state.moves||[]).forEach(x=>put('mv',x.id,x));(state.events||[]).forEach(x=>put('ev',x.id,x));(state.tasks||[]).filter(tkMine).forEach(x=>put('tk',x.id,x));put('meta','counter',{n:state.counter||0});return m}
 function syScan(){
   if(!(syOn()&&SS.linked))return;const cur=syDocs();const del=[];let ch=0;const t0=nowS();const seen=new Set();
   cur.forEach((o,key)=>{seen.add(key);const hs=h53(JSON.stringify(o));if(SS.hashes[key]!==hs){const i=key.indexOf('|');SS.queue[key]={kind:key.slice(0,i),id:key.slice(i+1),data:o,deleted:false,updated_at:t0,updated_by:DEV};SS.hashes[key]=hs;ch++}});
@@ -2024,7 +2025,7 @@ function syApply(rec){
   switch(rec.kind){
     case 'ship':up(state.shipments,x=>x.id);break;case 'inv':state.inventory=state.inventory||[];up(state.inventory,x=>x.id);break;
     case 'cat':state.catalog=state.catalog||[];up(state.catalog,x=>x.code);break;case 'fold':state.folders=state.folders||[];up(state.folders,x=>x.id);break;
-    case 'mv':state.moves=state.moves||[];up(state.moves,x=>x.id);break;case 'ev':state.events=state.events||[];up(state.events,x=>x.id);break;case 'tk':state.tasks=state.tasks||[];up(state.tasks,x=>x.id);try{tkSchedNative()}catch(e){}break;
+    case 'mv':state.moves=state.moves||[];up(state.moves,x=>x.id);break;case 'ev':state.events=state.events||[];up(state.events,x=>x.id);break;case 'tk':state.tasks=state.tasks||[];if(!del&&!(d&&String(d.by||'')===me()))return false;up(state.tasks,x=>x.id);try{tkSchedNative()}catch(e){}break;
     case 'cm':state.custMeta=state.custMeta||{};if(del)delete state.custMeta[rec.id];else state.custMeta[rec.id]=d;break;
     case 'au':audIn(d);return 'au';
     case 'meta':if(rec.id==='counter'&&d&&d.n>(state.counter||0))state.counter=d.n;break;default:return false}
@@ -2395,7 +2396,9 @@ const TK_REM=[['','none'],['0','atDue'],['5','m5'],['15','m15'],['30','m30'],['6
 const TK_REP=['','daily','weekly','monthly'];
 let tkUrls=[];
 function tkU(){return ui.tk=ui.tk||{view:'list',q:'',pr:'',tag:'',showDone:false,cm:null}}
-function tkList(){return state.tasks=state.tasks||[]}
+function tkAll(){return state.tasks=state.tasks||[]}
+function tkMine(x){return String(x.by||'')===me()}
+function tkList(){return tkAll().filter(tkMine)}
 const tkOpenN=()=>tkList().filter(x=>x.type==='task'&&x.status!=='done');
 const tkId=()=>'tk'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const tkFid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2471,7 +2474,7 @@ async function tkAfter(){
   try{tkUrls.forEach(u=>URL.revokeObjectURL(u));tkUrls=[];
     for(const el of document.querySelectorAll('#main [data-tfid]')){const b=await idbGet(el.dataset.tfid);if(b){const u=URL.createObjectURL(b);tkUrls.push(u);el.src=u}}}catch(e){}}
 /* ---------- audit ---------- */
-function tkAud(k,x,ar,en,ex){aud('task.'+k,null,(w,g)=>{const n=x.type==='note';return w(ar+' '+(n?'ملاحظة':'مهمة')+' «',en+' '+(n?'note':'task')+' «')+(x.title||'')+'»'+(ex?(typeof ex==='function'?ex(w,g):ex):'')},{task:x.id})}
+function tkAud(k,x,ar,en,ex){aud('task.'+k,null,(w,g)=>{const n=x.type==='note';return w(ar+' '+(n?'ملاحظة':'مهمة')+' (خاصة)',en+' '+(n?'note':'task')+' (private)')+(ex?(typeof ex==='function'?ex(w,g):ex):'')},{task:x.id})}
 function tkDiff(o,n,w,g){const p=[];const ch=(lab,a,b)=>{if(String(a==null?'':a)!==String(b==null?'':b))p.push(lab+' '+fromTo(w,a===''||a==null?'—':a,b===''||b==null?'—':b))};
   ch(w('العنوان','title'),o.title,n.title);ch(w('النوع','type'),g(o.type==='note'?'tkTypeNote':'tkTypeTask'),g(n.type==='note'?'tkTypeNote':'tkTypeTask'));
   if(n.type==='task'){ch(w('الحالة','status'),g('tks_'+o.status),g('tks_'+n.status));ch(w('الأولوية','priority'),g('tkp_'+(o.priority||'normal')),g('tkp_'+(n.priority||'normal')));
@@ -2497,11 +2500,11 @@ function tkMove(id,st){const x=tkList().find(y=>y.id===id);if(!x||x.type!=='task
   tkChanged()}
 async function tkDelete(id,ask){const x=tkList().find(y=>y.id===id);if(!x)return false;
   if(ask&&!await askC(t('tkDelQ').replace('{n}',x.title||t('tkUntitled'))))return false;
-  tkAud('del',x,'حذف','deleted');state.tasks=tkList().filter(y=>y.id!==id);
+  tkAud('del',x,'حذف','deleted');state.tasks=tkAll().filter(y=>y.id!==id);
   (x.atts||[]).forEach(a=>idbDel(a.id).catch(()=>{}));tkChanged();return true}
 async function tkDup(id){const x=tkList().find(y=>y.id===id);if(!x)return;const c=JSON.parse(JSON.stringify(x));c.id=tkId();c.title=(x.title||'')+' '+t('tkCopy');c.created=c.updated=Date.now();c.pinned=false;c.by=me();c.completedAt=0;if(c.status==='done')c.status='todo';
   const na=[];for(const a of (x.atts||[])){try{const b=await idbGet(a.id);if(b){const nid=tkFid();await idbPut(nid,b);na.push({...a,id:nid})}}catch(e){}}c.atts=na;
-  tkList().push(c);tkAud('dup',c,'كرّر','duplicated');tkChanged()}
+  tkAll().push(c);tkAud('dup',c,'كرّر','duplicated');tkChanged()}
 function tkConv(id){const x=tkList().find(y=>y.id===id);if(!x)return;const was=x.type;
   if(was==='task'){x.type='note';x.remind='';x.remindAt=''}else{x.type='task';x.status='todo'}
   x.updated=Date.now();tkAud('conv',x,'حوّل إلى','converted to',(w)=>w(was==='task'?' (من مهمة إلى ملاحظة)':' (من ملاحظة إلى مهمة)',was==='task'?' (task → note)':' (note → task)'));tkChanged()}
@@ -2574,7 +2577,7 @@ async function tkSave(){
   if(!d.subOn)d.checklist=d.checklist||[];
   d.completedAt=d.status==='done'?(d.completedAt||Date.now()):0;d.updated=Date.now();
   D.rm.forEach(i=>idbDel(i).catch(()=>{}));
-  const L=tkList();
+  const L=tkAll();
   if(D.isNew){L.push(d);tkAud('add',d,'أضاف','added')}
   else{const i=L.findIndex(y=>y.id===d.id);if(i>=0)L[i]=d;else L.push(d);const o=D.orig;tkAud('edit',d,'عدّل','edited',(w,g)=>tkDiff(o,d,w,g))}
   D.newAtts=[];ui.tkd=null;closeModal();revokeAll();
@@ -2586,7 +2589,6 @@ const tkNKey='deltaimo.tkn';
 function tkNGet(){try{return JSON.parse(localStorage.getItem(tkNKey)||'{}')}catch(e){return {}}}
 function tkNSet(m){try{localStorage.setItem(tkNKey,JSON.stringify(m))}catch(e){}}
 let _tkFirst=true;
-function tkMine(x){return !x.by||!me()||x.by===me()}
 async function tkRemCheck(){
   if(!ui.authed||!state||!Array.isArray(state.tasks))return;
   const first=_tkFirst;_tkFirst=false;const now=Date.now();const N=tkNGet();let ch=false,missed=0;const fire=[];
@@ -2644,7 +2646,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el)return;
     else{d.subOn=false;if(w)w.classList.add('tk-h')}return}
   if(el.classList&&el.classList.contains('tke-file')){const l=[...el.files];el.value='';if(l.length)tkAddAtts(l)}});
 document.addEventListener('keydown',e=>{const el=e.target;if(!el)return;
-  if(el.id==='tk-quick'&&e.key==='Enter'){e.preventDefault();const v=el.value.trim();if(!v)return;const x={id:tkId(),type:'task',title:v,desc:'',status:'todo',priority:'normal',start:'',due:'',remind:'',remindAt:'',repeat:'',tags:[],checklist:[],subOn:false,atts:[],color:0,pinned:false,created:Date.now(),updated:Date.now(),completedAt:0,by:me()};tkList().push(x);tkAud('add',x,'أضاف','added');tkChanged();const n=$('#tk-quick');if(n)n.focus();return}
+  if(el.id==='tk-quick'&&e.key==='Enter'){e.preventDefault();const v=el.value.trim();if(!v)return;const x={id:tkId(),type:'task',title:v,desc:'',status:'todo',priority:'normal',start:'',due:'',remind:'',remindAt:'',repeat:'',tags:[],checklist:[],subOn:false,atts:[],color:0,pinned:false,created:Date.now(),updated:Date.now(),completedAt:0,by:me()};tkAll().push(x);tkAud('add',x,'أضاف','added');tkChanged();const n=$('#tk-quick');if(n)n.focus();return}
   if(el.id==='tke-tagin'&&(e.key==='Enter'||e.key===','||e.key==='،')){e.preventDefault();tkAddTagTxt();return}
   if(el.id==='tke-ckadd'&&e.key==='Enter'){e.preventDefault();tkCkAddTxt()}});
 let _tkDrag=null;
