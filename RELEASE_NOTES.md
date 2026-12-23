@@ -1,7 +1,7 @@
-# Delta Imo Production v1.9.2
+# Delta Imo Production v1.9.3
 
-## تعديل — المهام والملاحظات في الرئيسية
-- بدل المربع، بقى في تبويبين صغيرين منسدلين تحت مستطيل البحث: «المهام» و«الملاحظات». بتدوس على التبويب فينزل ويظهر اللي جواه (إضافة سريعة، قائمة، وزر «فتح الكل»).
+## إصلاح
+- المهمة الشهرية اللي ميعادها يوم 29/30/31 كانت بتقفز لشهرين بعدها؛ دلوقتي بتنزل على آخر يوم في الشهر القادم.
 
-## Changed
-Tasks and Notes are now two small drop-down tabs under the search box on Home instead of a square tile.
+## Fix
+Monthly repeating tasks due on the 29th–31st no longer skip a month; they land on the last day of the next month.

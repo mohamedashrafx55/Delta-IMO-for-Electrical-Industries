@@ -676,7 +676,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.9.2',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.9.3',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1148,6 +1148,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.9.3',d:'2026-12-23',ar:["إصلاح: المهمة الشهرية اللي ميعادها يوم 31 كانت بتقفز لشهرين بعدها؛ دلوقتي بتنزل على آخر يوم في الشهر القادم."],en:["Fix: a monthly task due on the 31st used to skip a month; it now lands on the last day of the next month."]},
 {v:'1.9.2',d:'2026-12-23',ar:["المهام والملاحظات بقت تبويبين صغيرين منسدلين تحت مستطيل البحث في الرئيسية (بدل المربع): بتدوس على التبويب فينزل ويظهر اللي جواه، مع إضافة سريعة وزر لفتح القسم كامل."],en:["Tasks and Notes are now two small drop-down tabs under the search box on Home (instead of a square tile): tap a tab to expand it, with quick add and a button to open the full section."]},
 {v:'1.9.1',d:'2026-12-23',ar:["المهام والملاحظات بقت خاصة بكل مستخدم: اللي بتكتبه ما بيظهرش عند زمايلك ولا بيتزامن لأجهزتهم (بيتزامن بين أجهزتك إنت بس).","سجل العمليات بيسجّل حركة المهام من غير عنوان المهمة علشان الخصوصية."],en:["Tasks & notes are now private per user: yours never appear on or sync to colleagues' devices (they sync only between your own devices).","The operations history records task actions without the task title, for privacy."]},
 {v:'1.9.0',d:'2026-12-22',ar:["قسم جديد «مهام وملاحظات» زي برنامج MSA: قائمة، لوحة (كانبان بالسحب)، تقويم شهري، وملاحظات ملوّنة.","كل مهمة: أولوية، حالة، بداية وديدلاين، تنبيه (قبلها بدقائق/ساعات/يوم أو وقت مخصص)، تكرار يومي/أسبوعي/شهري، مهام فرعية بعلامات، وسوم، ومرفقات (صور/مستندات/فيديو/صوت).","تنبيهات المهام بصوت وإشعار، وعلى الأندرويد بتشتغل حتى والتطبيق مقفول.","المهام والملاحظات بتتزامن بين الأجهزة وبتتسجّل في سجل العمليات."],en:["New «Tasks & notes» section like MSA: list, board (drag & drop), month calendar and colored notes.","Each task: priority, status, start and deadline, reminder (minutes/hours/day before or custom time), daily/weekly/monthly repeat, sub-tasks, tags and attachments.","Task reminders with sound and notification; on Android they also fire while the app is closed.","Tasks and notes sync across devices and are recorded in the operations history."]},
@@ -2508,7 +2509,7 @@ function tkDiff(o,n,w,g){const p=[];const ch=(lab,a,b)=>{if(String(a==null?'':a)
   return p.length?': '+p.join(' · '):''}
 /* ---------- state changes ---------- */
 function tkChanged(){save();tkSchedNative();if(ui.tab==='tasks'||ui.tab==='home')render()}
-function tkAdv(s,rep){if(!s)return s;const d=new Date(s);if(isNaN(d))return s;if(rep==='daily')d.setDate(d.getDate()+1);else if(rep==='weekly')d.setDate(d.getDate()+7);else if(rep==='monthly')d.setMonth(d.getMonth()+1);return tkIso(d)}
+function tkAdv(s,rep){if(!s)return s;const d=new Date(s);if(isNaN(d))return s;if(rep==='daily')d.setDate(d.getDate()+1);else if(rep==='weekly')d.setDate(d.getDate()+7);else if(rep==='monthly'){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return tkIso(d)}
 function tkSetDone(x,v){
   if(v){
     if(x.repeat&&x.due){const o={...x};x.due=tkAdv(x.due,x.repeat);if(x.start)x.start=tkAdv(x.start,x.repeat);if(x.remind==='custom'&&x.remindAt)x.remindAt=tkAdv(x.remindAt,x.repeat);x.status='todo';x.completedAt=0;(x.checklist||[]).forEach(c=>c.done=false);x.updated=Date.now();toast(t('tkNext').replace('{d}',tkFmt(x.due)));tkAud('done',o,'أنجز','completed',(w)=>w(' — الموعد القادم ',' — next due ')+tkFmt(x.due));return}
