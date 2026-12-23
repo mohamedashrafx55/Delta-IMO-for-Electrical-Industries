@@ -412,6 +412,14 @@ html[data-anim=full] .ctxm{animation:fadeIn .1s ease}
 .scanline{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 10px #ff3b30}
 .sydot{width:11px;height:11px;border-radius:50%;display:inline-block;background:#8a96a8;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.sydot.ok{background:#35c488}.sydot.warn{background:#f0b030}.sydot.bad{background:#ff6b5b}.sydot.off{display:none!important}
 @media(max-width:700px){.tile{aspect-ratio:1/1;min-height:0}.tiles{max-width:520px}}
+@media(min-width:900px){
+  .home{min-height:0;padding:4px 0}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1200px;gap:14px}
+  .tile{min-height:clamp(118px,19vh,180px);border-radius:22px}
+  .tile .ti{font-size:clamp(32px,5.2vh,46px)}.tile b{font-size:clamp(15px,2.1vh,17px)}.tile .tn{font-size:clamp(24px,3.8vh,32px)}
+  .home>.row{margin-top:14px!important;flex-wrap:wrap;gap:10px}
+  .psrch{margin-bottom:10px}
+}
 .sndlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
 .snd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
 .snd.on{border-color:var(--pri2);background:rgba(21,88,160,.18);font-weight:700}
@@ -676,7 +684,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.9.3',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.9.4',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1148,6 +1156,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.9.4',d:'2026-12-24',ar:["نسخة الكمبيوتر: المربعات بقت 4 فوق و4 تحتهم، وتحتها أزرار «التنبيهات - خطة التصنيع - نشاط اليوم»، والكل ظاهر في صفحة واحدة بدون سكرول على الشاشات العادية."],en:["Desktop: tiles are now 4 on top and 4 below, with the Alerts / Production plan / Today's activity buttons under them, all visible on one page without scrolling on normal screens."]},
 {v:'1.9.3',d:'2026-12-23',ar:["إصلاح: المهمة الشهرية اللي ميعادها يوم 31 كانت بتقفز لشهرين بعدها؛ دلوقتي بتنزل على آخر يوم في الشهر القادم."],en:["Fix: a monthly task due on the 31st used to skip a month; it now lands on the last day of the next month."]},
 {v:'1.9.2',d:'2026-12-23',ar:["المهام والملاحظات بقت تبويبين صغيرين منسدلين تحت مستطيل البحث في الرئيسية (بدل المربع): بتدوس على التبويب فينزل ويظهر اللي جواه، مع إضافة سريعة وزر لفتح القسم كامل."],en:["Tasks and Notes are now two small drop-down tabs under the search box on Home (instead of a square tile): tap a tab to expand it, with quick add and a button to open the full section."]},
 {v:'1.9.1',d:'2026-12-23',ar:["المهام والملاحظات بقت خاصة بكل مستخدم: اللي بتكتبه ما بيظهرش عند زمايلك ولا بيتزامن لأجهزتهم (بيتزامن بين أجهزتك إنت بس).","سجل العمليات بيسجّل حركة المهام من غير عنوان المهمة علشان الخصوصية."],en:["Tasks & notes are now private per user: yours never appear on or sync to colleagues' devices (they sync only between your own devices).","The operations history records task actions without the task title, for privacy."]},
