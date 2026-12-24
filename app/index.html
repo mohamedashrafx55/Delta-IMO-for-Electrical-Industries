@@ -412,6 +412,9 @@ html[data-anim=full] .ctxm{animation:fadeIn .1s ease}
 .scanline{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 10px #ff3b30}
 .sydot{width:11px;height:11px;border-radius:50%;display:inline-block;background:#8a96a8;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.sydot.ok{background:#35c488}.sydot.warn{background:#f0b030}.sydot.bad{background:#ff6b5b}.sydot.off{display:none!important}
 @media(max-width:700px){.tile{aspect-ratio:1/1;min-height:0}.tiles{max-width:520px}}
+.sgp{position:fixed;z-index:130;max-width:calc(100vw - 8px);max-height:240px;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh,0 8px 24px rgba(0,0,0,.25))}
+.sgo{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--bd);font-size:14px}.sgo:last-child{border-bottom:0}
+.sgo:hover,.sgo:active{background:var(--inp)}.sgo b{direction:ltr;unicode-bidi:isolate;white-space:nowrap}.sgo span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){
   .home{min-height:0;padding:4px 0}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1200px;gap:14px}
@@ -684,7 +687,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.9.4',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.9.5',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1156,6 +1159,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.9.5',d:'2026-12-24',ar:["إصلاح: قائمة اقتراحات الأصناف (الكود/الاسم) في إضافة صنف بقت بتظهر من أول صنف على الهاتف، بقائمة خاصة بالبرنامج بدل قائمة المتصفح."],en:["Fix: item code/name suggestions in the add-item form now appear from the very first item on phones, using an in-app list instead of the browser's."]},
 {v:'1.9.4',d:'2026-12-24',ar:["نسخة الكمبيوتر: المربعات بقت 4 فوق و4 تحتهم، وتحتها أزرار «التنبيهات - خطة التصنيع - نشاط اليوم»، والكل ظاهر في صفحة واحدة بدون سكرول على الشاشات العادية."],en:["Desktop: tiles are now 4 on top and 4 below, with the Alerts / Production plan / Today's activity buttons under them, all visible on one page without scrolling on normal screens."]},
 {v:'1.9.3',d:'2026-12-23',ar:["إصلاح: المهمة الشهرية اللي ميعادها يوم 31 كانت بتقفز لشهرين بعدها؛ دلوقتي بتنزل على آخر يوم في الشهر القادم."],en:["Fix: a monthly task due on the 31st used to skip a month; it now lands on the last day of the next month."]},
 {v:'1.9.2',d:'2026-12-23',ar:["المهام والملاحظات بقت تبويبين صغيرين منسدلين تحت مستطيل البحث في الرئيسية (بدل المربع): بتدوس على التبويب فينزل ويظهر اللي جواه، مع إضافة سريعة وزر لفتح القسم كامل."],en:["Tasks and Notes are now two small drop-down tabs under the search box on Home (instead of a square tile): tap a tab to expand it, with quick add and a button to open the full section."]},
@@ -1351,6 +1355,39 @@ function normItem(it,cycles){
 const getShip=id=>state.shipments.find(s=>s.id===id);
 function csvEsc(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function download(name,text,mime){if(window.NativeBridge&&NativeBridge.saveShare){NativeBridge.saveShare(name,'\uFEFF'+text).catch(()=>toast(t('saveErr')));return}const b=new Blob(['\uFEFF'+text],{type:mime||'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* اقتراحات الأصناف: قائمة خاصة بدل datalist (الأصلية بتفشل في أندرويد مع أول صنف) */
+function sgClose(){const p=document.getElementById('sgp');if(p)p.remove()}
+function sgIsF(el){return el&&el.tagName==='INPUT'&&(el.name==='icode'||el.name==='iname'||el.id==='iv-code'||el.id==='iv-name')}
+function sgShow(el){
+  sgClose();if(!sgIsF(el))return;
+  const q=String(el.value||'').trim().toLowerCase().replace(/\s+/g,'');
+  const isCode=el.name==='icode'||el.id==='iv-code';
+  const k=x=>String(x||'').toLowerCase().replace(/\s+/g,'');
+  let l=(state.catalog||[]).filter(c=>!q||k(c.code).includes(q)||k(c.name).includes(q));
+  l.sort((a,b)=>{const f=c=>{const v=k(isCode?c.code:c.name);return q&&v.startsWith(q)?0:1};return f(a)-f(b)});
+  l=l.slice(0,8);if(!l.length)return;
+  const p=document.createElement('div');p.id='sgp';p.className='sgp';
+  p.innerHTML=l.map((c,i)=>`<div class="sgo" data-i="${i}"><b>${esc(c.code)}</b><span>${esc(c.name)}</span></div>`).join('');
+  document.body.appendChild(p);
+  const r=el.getBoundingClientRect(),h=p.offsetHeight,vh=window.innerHeight;
+  const below=vh-r.bottom,top=below>=Math.min(h,200)||below>=r.top?r.bottom+2:r.top-h-2;
+  const w=Math.min(Math.max(r.width,200),window.innerWidth-8);
+  p.style.width=w+'px';
+  p.style.left=Math.max(4,Math.min(r.left+(r.width-w)/2,window.innerWidth-w-4))+'px';
+  p.style.top=Math.max(4,top)+'px';
+  p._el=el;p._l=l;
+}
+function sgPick(p,i){
+  const el=p._el,c=p._l[i];sgClose();if(!c||!el)return;
+  const row=el.closest('.irow');
+  if(row){row.querySelector('[name=icode]').value=c.code;row.querySelector('[name=iname]').value=c.name}
+  else if(el.id==='iv-code'||el.id==='iv-name'){const a=$('#iv-code'),b=$('#iv-name');if(a)a.value=c.code;if(b)b.value=c.name}
+}
+document.addEventListener('input',e=>{if(sgIsF(e.target))sgShow(e.target)});
+document.addEventListener('focusin',e=>{if(sgIsF(e.target))sgShow(e.target);else if(!(e.target.closest&&e.target.closest('#sgp')))sgClose()});
+document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('#sgp .sgo');if(o){e.preventDefault();sgPick(o.parentNode,+o.dataset.i)}else if(!sgIsF(e.target))sgClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter'||e.key==='Tab')sgClose()},true);
+window.addEventListener('scroll',e=>{const p=document.getElementById('sgp');if(p&&!(e.target.closest&&e.target.closest('#sgp')))sgClose()},true);
 function refreshLists(){
   $('#dl-codes').innerHTML=state.catalog.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
   $('#dl-names').innerHTML=state.catalog.map(c=>`<option value="${esc(c.name)}"></option>`).join('');
@@ -1416,8 +1453,8 @@ function viewInv(){
     return `<div class="card" style="margin-bottom:14px"><div class="row between" style="margin-bottom:8px"><b>${t(st)}</b><span class="muted">${t('invTotal')}: ${tot}</span></div>`+(rows.length?`<div class="tw"><table><thead><tr><th>${t('code')}</th><th class="l">${t('iName')}</th><th>${t('kind')}</th><th>${t('qty')}</th><th>${t('minStock')}</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr ${(+r.min||0)>0&&(+r.qty||0)<=(+r.min||0)?'style="background:rgba(194,59,46,.12)"':''}><td>${esc(r.code)}</td><td class="l">${esc(r.name)}</td><td>${kL(r.kind)}</td><td><input class="num" type="number" min="0" data-inv="${r.id}" data-old="${+r.qty||0}" value="${+r.qty||0}"></td><td><input class="num" type="number" min="0" data-invmin="${r.id}" value="${+r.min||''}" placeholder="—"></td><td><button class="btn sm bad" data-act="delInv" data-id="${r.id}">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty" style="padding:18px">${t('noInv')}</div>`)+`</div>`};
   return sg+`<div class="card" style="margin-bottom:14px"><div class="fg">
    <div class="fld"><label>${t('store')}</label><select id="iv-st"><option value="upper">${t('upper')}</option><option value="rear">${t('rear')}</option></select></div>
-   <div class="fld"><label>${t('iCode')} <button class="btn sm" type="button" data-act="scanInv">📷</button></label><input id="iv-code" list="dl-codes" data-autoname="iv-name"></div>
-   <div class="fld"><label>${t('iName')}</label><input id="iv-name" list="dl-names"></div>
+   <div class="fld"><label>${t('iCode')} <button class="btn sm" type="button" data-act="scanInv">📷</button></label><input id="iv-code" autocomplete="off" data-autoname="iv-name"></div>
+   <div class="fld"><label>${t('iName')}</label><input id="iv-name" autocomplete="off"></div>
    <div class="fld"><label>${t('kind')}</label><select id="iv-kind">${kinds.map(k=>`<option value="${k}">${kL(k)}</option>`).join('')}</select></div>
    <div class="fld"><label>${t('qty')}</label><input id="iv-qty" type="number" min="1" value="1"></div></div>
    <button class="btn pri" data-act="addInv">${t('add')}</button></div>
@@ -2791,7 +2828,7 @@ function formShip(){
   <div class="fld"><label>${t('workType')}</label><div class="radio"><label><input type="radio" name="wt" value="standard" ${d.workType!=='supply'?'checked':''}><span>${t('wstd')}</span></label><label><input type="radio" name="wt" value="supply" ${d.workType==='supply'?'checked':''}><span>${t('wsup')}</span></label></div></div>
   <div class="fg"><div class="fld"><label>${t('dueDate')}</label><input type="date" name="due" value="${esc(d.due||'')}"></div><div class="fld"><label>${t('prio')}</label><select name="prio"><option value="normal" ${(d.priority||'normal')==='normal'?'selected':''}>⚪ ${t('pNormal')}</option><option value="medium" ${d.priority==='medium'?'selected':''}>🟠 ${t('pMedium')}</option><option value="urgent" ${d.priority==='urgent'?'selected':''}>🔥 ${t('pUrgent')}</option></select></div></div>
   <h3 style="margin:8px 0 2px;font-size:15px">${t('items')}</h3><div class="muted" style="margin-bottom:8px">${t('itemsOpt')}</div>
-  ${d.items.map(it=>`<div class="irow"><input name="icode" list="dl-codes" placeholder="${t('iCode')}" value="${esc(it.code)}"><input class="nm" name="iname" list="dl-names" placeholder="${t('iName')}" value="${esc(it.name)}"><input name="iqty" type="number" min="0" placeholder="${t('iQty')}" value="${esc(it.qty)}"><label class="cb"><input type="checkbox" name="ibase" ${it.base?'checked':''}>${t('iBase')}</label><button class="btn sm bad" data-act="rmItem" type="button">✕</button></div>`).join('')}
+  ${d.items.map(it=>`<div class="irow"><input name="icode" autocomplete="off" placeholder="${t('iCode')}" value="${esc(it.code)}"><input class="nm" name="iname" autocomplete="off" placeholder="${t('iName')}" value="${esc(it.name)}"><input name="iqty" type="number" min="0" placeholder="${t('iQty')}" value="${esc(it.qty)}"><label class="cb"><input type="checkbox" name="ibase" ${it.base?'checked':''}>${t('iBase')}</label><button class="btn sm bad" data-act="rmItem" type="button">✕</button></div>`).join('')}
   <div class="row"><button class="btn sm" data-act="addItemRow" type="button">${t('addItem')}</button><button class="btn sm" data-act="scanItem" type="button">📷 ${t('scan')}</button><label class="btn sm">📥 ${t('impItems')}<input id="fm-import" type="file" accept=".xlsx,.csv,.txt,text/csv" style="display:none"></label></div>
   <h3 style="margin:14px 0 8px;font-size:15px">📎 ${t('attDocs')}</h3><div class="row"><label class="btn pri">📷 ${t('shootPo')}<input id="fm-cam" type="file" accept="image/*" capture="environment" style="display:none"></label><label class="btn">📎 ${t('upFile')}<input id="fm-file" type="file" multiple style="display:none"></label></div><div class="files" style="margin-top:8px">${pendHtml(d)}</div>
   <div class="fld" style="margin-top:12px"><label>${t('notes')}</label>${rteHtml('shipnotes',d.notes,t('typeHere'),70)}</div>
