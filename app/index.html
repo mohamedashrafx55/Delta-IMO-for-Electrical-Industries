@@ -697,7 +697,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='1.9.6',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='1.9.7',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:false,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1169,6 +1169,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'1.9.7',d:'2026-12-25',ar:["خطة التصنيع وفحص المخزن: لو سجّلت في جرد المخزن عدد المنتج التام (حتى قبل تأكيد الجرد)، المطلوب تصنيعه من الأجزاء بيتحسب بعد خصم المنتج التام: لو المنتج التام يكمل الطلبية مفيش أجزاء مطلوبة."],en:["Production plan & stock check: once you enter finished-product quantities in the stock count (even before confirming it), the parts to make are computed after deducting finished products. If they cover the order, no parts are required."]},
 {v:'1.9.6',d:'2026-12-24',ar:["تسجيل الأصناف في الطلبيات الجديدة بقى شيت زي الإكسيل: الكود ثم الاسم ثم العدد ثم القاعدة. تنقل بـ Enter والأسهم، لصق عدة صفوف من إكسيل، Ctrl+D لنسخ الخلية، وصف جديد تلقائي."],en:["Item entry in new orders is now an Excel-like sheet: code, name, qty, base. Enter/arrow navigation, multi-row paste from Excel, Ctrl+D fill, automatic new row."]},
 {v:'1.9.5',d:'2026-12-24',ar:["إصلاح: قائمة اقتراحات الأصناف (الكود/الاسم) في إضافة صنف بقت بتظهر من أول صنف على الهاتف، بقائمة خاصة بالبرنامج بدل قائمة المتصفح."],en:["Fix: item code/name suggestions in the add-item form now appear from the very first item on phones, using an in-app list instead of the browser's."]},
 {v:'1.9.4',d:'2026-12-24',ar:["نسخة الكمبيوتر: المربعات بقت 4 فوق و4 تحتهم، وتحتها أزرار «التنبيهات - خطة التصنيع - نشاط اليوم»، والكل ظاهر في صفحة واحدة بدون سكرول على الشاشات العادية."],en:["Desktop: tiles are now 4 on top and 4 below, with the Alerts / Production plan / Today's activity buttons under them, all visible on one page without scrolling on normal screens."]},
@@ -1602,6 +1603,7 @@ function delivTot(s){let req=0,dl=0;s.items.forEach(it=>{req+=+it.qty||0;dl+=tot
 function ensureDeliv(s){if(!s.delivs){s.delivs=1;s.delDates=[todayISO()]}s.delDates=s.delDates||[];s.items.forEach(it=>{it.deliv=(it.deliv||[]).slice(0,s.delivs);while(it.deliv.length<s.delivs)it.deliv.push(0)})}
 const cgrp=w=>'<colgroup>'+w.map(x=>`<col style="width:${x}px">`).join('')+'</colgroup>';
 const mkReq=(it,p)=>(it.cnt&&it.cnt.ok)?needCalc(it,p):(+it.qty||0);
+const cntLive=it=>{const c=it&&it.cnt;if(!c)return false;if(c.ok)return true;return (+c.full||0)>0||Object.values(c.st||{}).some(o=>o&&((+o.upper||0)>0||(+o.rear||0)>0))};
 function cntOf(it){it.cnt=it.cnt||{full:0,st:{},ok:0};it.cnt.st=it.cnt.st||{};return it.cnt}
 function needCalc(it,p){const c=it.cnt||{},st=(c.st&&c.st[p])||{};return Math.max(0,(+it.qty||0)-(+c.full||0)-(+st.upper||0)-(+st.rear||0))}
 const readyTot=s=>s.items.reduce((a,it)=>a+(+it.ready||0),0);
@@ -1703,9 +1705,9 @@ function viewAlerts(){
 function planData(){
   const map=new Map();
   state.shipments.filter(x=>x.status==='progress').forEach(x=>x.items.forEach(it=>itemParts(it).forEach(p=>{
-    const rem=Math.max(0,mkReq(it,p)-total(it.parts[p]));if(!rem)return;
+    const live=cntLive(it);const rem=Math.max(0,(live?needCalc(it,p):mkReq(it,p))-total(it.parts[p]));if(!rem)return;
     const k=nrm(it.code)+'|'+p;let r=map.get(k);if(!r){r={code:it.code,name:it.name,part:p,rem:0,cnt:0,ships:[],due:'',urgent:false};map.set(k,r)}
-    if(it.cnt&&it.cnt.ok)r.cnt+=rem;r.rem+=rem;r.ships.push(x.code+'×'+rem);if(x.dueDate&&(!r.due||x.dueDate<r.due))r.due=x.dueDate;if(x.urgent)r.urgent=true;
+    if(live)r.cnt+=rem;r.rem+=rem;r.ships.push(x.code+'×'+rem);if(x.dueDate&&(!r.due||x.dueDate<r.due))r.due=x.dueDate;if(x.urgent)r.urgent=true;
   })));
   return [...map.values()].map(r=>{r.stock=stockOf(r.code,r.part);r.full=stockOf(r.code,'full');r.cover=r.stock+r.full;r.make=r.cnt+Math.max(0,r.rem-r.cnt-r.cover);return r})
     .sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||b.make-a.make);
@@ -2910,7 +2912,7 @@ function blankDraft(){return{id:null,customer:{name:'',phone:'',po:'',addr:'',go
 function stockCheckModal(s){
   let rows='';
   s.items.forEach(it=>{const full=stockOf(it.code,'full');itemParts(it).forEach(p=>{
-    const rem=Math.max(0,mkReq(it,p)-total(it.parts[p]));const cover=(it.cnt&&it.cnt.ok)?0:stockOf(it.code,p)+full;const make=Math.max(0,rem-cover);
+    const live=cntLive(it);const rem=Math.max(0,(live?needCalc(it,p):mkReq(it,p))-total(it.parts[p]));const cover=live?0:stockOf(it.code,p)+full;const make=Math.max(0,rem-cover);
     rows+=`<tr><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${partL(p)}</td><td>${rem}</td><td>${cover}</td><td class="${make?'rem':'ok'}">${make}</td></tr>`})});
   openModal(`<div class="mbox wide"><div class="mh"><h2>${t('chkT')} · ${esc(s.code)}</h2><button class="btn sm" data-act="closeModal">✕</button></div>
   <div class="tw"><table><thead><tr><th>${t('iCode')}</th><th class="l">${t('iName')}</th><th>${t('part')}</th><th>${t('chkRemain')}</th><th>${t('chkCover')}</th><th>${t('chkMake')}</th></tr></thead><tbody>${rows}</tbody></table></div>
