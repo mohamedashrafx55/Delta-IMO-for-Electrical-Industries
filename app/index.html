@@ -882,7 +882,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='2.3.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.3.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1355,6 +1355,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.3.1',d:'2026-12-27',ar:['🎨 أيقونة التطبيق على الموبايل والكمبيوتر بلوجو دلتا إيمو الجديد','لوجو الإشعارات (الصغير والكبير) وشاشة البداية بالنسخة الجديدة','تحسين رسائل الخطأ في دالة الإشعارات'],en:['🎨 App icon on phone and PC now uses the new Delta Imo logo','Notification logos (small and large) and splash screen updated','Better error reporting in push function']},
 {v:'2.3.0',d:'2026-12-27',ar:['🔔 إشعارات Push على الموبايل (نسخة APK): شحنة جديدة، بدء التصنيع، المراحل، التسليمات، اكتمال الشحنة، مخزون منخفض، ومهمة جديدة','الإشعار بيوصل حتى لو البرنامج مقفول','الجهاز اللي عمل الحدث ما بيجيله إشعار بتاعه'],en:['🔔 Push notifications on mobile (APK): new shipment, start, stages, deliveries, completion, low stock and new tasks','Delivered even when the app is closed','The device that made the change is not notified']},
 {v:'2.2.0',d:'2026-12-27',ar:['🔄 مزامنة تلقائية بالكامل: أي جهاز جديد بيدخل لوحده بحساب المصنع ويسحب البيانات من قاعدة البيانات ويفضل يزامن، من غير حساب ولا كلمة سر','لو النت قطع بيرجع يتصل لوحده ويكمّل','تحديث دليل المستخدم'],en:['🔄 Fully automatic sync: any new device signs in with the factory login by itself, pulls the data from the database and keeps syncing, no account or password','If the connection drops it reconnects by itself','User guide updated']},
 {v:'2.1.2',d:'2026-12-27',ar:['🎨 اللوجو الشفاف الجديد في كل البرنامج','⚡ انترو متحرك جديد بنفس ستايل القديم: رسم حواف النيون ثم ظهور اللوجو ووميض البرق','اللوجو كخلفية خفيفة بمقاس مناسب في البرنامج وشاشة القفل'],en:['🎨 New transparent logo everywhere','⚡ New animated intro in the same style: neon edge drawing, logo reveal and lightning flash','Logo as a faint, well-sized background in the app and lock screen']},
