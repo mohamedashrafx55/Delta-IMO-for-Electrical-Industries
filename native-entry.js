@@ -5,6 +5,7 @@ import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { PushNotifications } from '@capacitor/push-notifications';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 
 const NB = {
@@ -111,6 +112,22 @@ NB.apk = {
   install: (path) => ApkInstaller.install({ path }),
   onProgress: (cb) => ApkInstaller.addListener('progress', cb),
   onInstallError: (cb) => ApkInstaller.addListener('installError', cb)
+};
+
+
+// إشعارات Push (FCM): تسجيل الجهاز وإرجاع التوكن للبرنامج
+NB.pushInit = async (onToken) => {
+  try {
+    try { await PushNotifications.createChannel({ id: 'deltaimo_push', name: 'Delta Imo', importance: 5, visibility: 1, vibration: true }); } catch (e) {}
+    await PushNotifications.removeAllListeners();
+    PushNotifications.addListener('registration', (t) => { try { onToken && onToken(t.value); } catch (e) {} });
+    PushNotifications.addListener('registrationError', () => {});
+    let perm = await PushNotifications.checkPermissions();
+    if (perm.receive !== 'granted') perm = await PushNotifications.requestPermissions();
+    if (perm.receive !== 'granted') return false;
+    await PushNotifications.register();
+    return true;
+  } catch (e) { return false; }
 };
 
 window.NativeBridge = NB;

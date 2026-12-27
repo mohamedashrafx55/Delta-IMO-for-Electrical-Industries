@@ -43,6 +43,20 @@ if (process.env.KEYSTORE_FILE && !g.includes('signingConfigs')) {
 }
 fs.writeFileSync(gp, g);
 console.log('android prepared: version', ver, 'code', code);
+// 4) Firebase (إشعارات Push): google-services.json + بلجن جريدل
+const gsSrc = path.join(__dirname, '..', 'android-config', 'google-services.json');
+if (fs.existsSync(gsSrc)) {
+  fs.copyFileSync(gsSrc, path.join(A, 'app/google-services.json'));
+  const rp = path.join(A, 'build.gradle');
+  let rg = fs.readFileSync(rp, 'utf8');
+  if (!rg.includes('com.google.gms:google-services')) rg = rg.replace(/dependencies\s*\{/, d0 => d0 + "\n        classpath 'com.google.gms:google-services:4.4.2'");
+  fs.writeFileSync(rp, rg);
+  let ag = fs.readFileSync(gp, 'utf8');
+  if (!/com\.google\.gms\.google-services/.test(ag)) ag += "\napply plugin: 'com.google.gms.google-services'\n";
+  fs.writeFileSync(gp, ag);
+  console.log('firebase configured');
+}
+
 
 // 3) إضافة ApkInstaller (تنزيل بعداد مئوي + فتح صفحة التثبيت) + تسجيلها في MainActivity
 // أيقونة الإشعارات: لوجو أبيض شفاف للشريط + لوجو ملوّن كبير

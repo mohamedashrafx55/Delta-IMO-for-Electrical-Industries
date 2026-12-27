@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "389428205732",
+    "project_id": "delta-imo",
+    "storage_bucket": "delta-imo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:389428205732:android:36bb5415524638401b2e31",
+        "android_client_info": {
+          "package_name": "com.deltaimo.production"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxZEwmyYNDRXlV5nnDmOQOGSbH6wuXKCo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
