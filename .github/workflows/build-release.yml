@@ -50,6 +50,13 @@ jobs:
       APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Inject factory sync password
+        shell: bash
+        env:
+          FACTORY_PW: ${{ secrets.FACTORY_PW }}
+        run: |
+          test -n "$FACTORY_PW" || { echo "FACTORY_PW secret is missing"; exit 1; }
+          sed -i "s|__FAC_PW__|$FACTORY_PW|" app/index.html
       - name: Set version
         run: echo "APP_VERSION=${APP_VERSION#v}" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
@@ -109,6 +116,13 @@ jobs:
       APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Inject factory sync password
+        shell: bash
+        env:
+          FACTORY_PW: ${{ secrets.FACTORY_PW }}
+        run: |
+          test -n "$FACTORY_PW" || { echo "FACTORY_PW secret is missing"; exit 1; }
+          sed -i "s|__FAC_PW__|$FACTORY_PW|" app/index.html
       - name: Set version
         shell: bash
         run: echo "APP_VERSION=${APP_VERSION#v}" >> $GITHUB_ENV
