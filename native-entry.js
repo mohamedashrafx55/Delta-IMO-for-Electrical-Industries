@@ -15,6 +15,12 @@ const NB = {
     const r = await Filesystem.writeFile({ path, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
     await Share.share({ title: path, url: r.uri, dialogTitle: path });
   },
+  // حفظ ملف ثنائي (xlsx/docx) من base64 ومشاركته
+  async saveShareB64(name, b64) {
+    const path = String(name).replace(/[^\w.\-؀-ۿ ]/g, '_');
+    const r = await Filesystem.writeFile({ path, data: b64, directory: Directory.Cache });
+    await Share.share({ title: path, url: r.uri, dialogTitle: path });
+  },
   // فتح رابط خارجي (تنزيل التحديث)
   async open(url) { await Browser.open({ url }); },
   async exit() { try { await App.exitApp(); } catch (e) {} },
