@@ -1083,7 +1083,7 @@ const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
 const BUILD='user';
-const APP_VERSION='2.7.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.7.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1249,13 +1249,14 @@ function allProducts(){
   const m=new Map();state.catalog.forEach(c=>m.set(c.code,{code:c.code,name:c.name||'',imgs:c.imgs||[]}));
   const add=(code,name)=>{code=nrm(code);if(code&&!m.has(code))m.set(code,{code,name:nrm(name),imgs:[]})};
   state.shipments.forEach(s=>s.items.forEach(it=>add(it.code,it.name)));state.inventory.forEach(r=>add(r.code,r.name));
+  supData().list.forEach(r=>add(r[0],r[1]));
   return [...m.values()];
 }
 function prodMatches(q){
   q=nz(q);if(!q)return[];const toks=q.split(' ');
   return allProducts().map(p=>{const c=nz(p.code),n=nz(p.name);let sc=0;
     if(c===q)sc=100;else if(c.startsWith(q))sc=80;else if(toks.every(k=>c.includes(k)||n.includes(k)))sc=40+(n.startsWith(q)?10:0);
-    return{p,sc}}).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc||a.p.code.localeCompare(b.p.code,undefined,{numeric:true})).slice(0,12).map(x=>x.p);
+    return{p,sc}}).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc||a.p.code.localeCompare(b.p.code,undefined,{numeric:true})).slice(0,40).map(x=>x.p);
 }
 function showProdRes(){
   const q=($('#ps-q')||{}).value||'';ui.psq=q;const box=$('#ps-res');if(!box)return;
@@ -1609,6 +1610,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.7.1',d:'2026-12-29',ar:['🔍 مربع البحث في الرئيسية بقى بيدور في كل أكواد التوريدات (1832 كود) بالكود أو بالاسم'],en:['🔍 Home search now covers all supply codes (1832) by code or name']},
 {v:'2.7.0',d:'2026-12-29',ar:['📋 كل أكواد ملف اصناف التوريدات55 (1832 كود) بقت جوه البرنامج','📝 الملاحظات بتظهر منظمة بعرض الصفحة تحت بيانات الشحنة وفوق جدول الأصناف (الترقيم والنقط والأسطر زي ما كتبتها)','🎞 4 خلفيات متحركة جديدة: شرارات صاعدة، نبض دوائر، ماسح ضوئي، تيار متدفق','👥 قاعدة المستخدمين والصلاحيات: المطورين بيوافقوا على المستخدمين الجدد ويحددوا القوائم المسموحة والممنوعة لكل مستخدم أو يوقفوه','🔒 الاسم والمسمى الوظيفي بيتكتبوا مرة واحدة (مع تنبيه) ومبقاش ممكن تغييرهم غير من المطورين','🆕 المستخدم الجديد بيبعت طلب دخول ويستنى الموافقة، والمستخدمين الحاليين بيكملوا بصلاحيات افتراضية لحد ما المطورين يعدلوها','نسختين من البرنامج: نسخة المستخدمين (الحالية) ونسخة المطورين الخاصة'],en:['📋 All codes from the supplies file (1832) are now built in','📝 Notes show neatly full-width under the shipment data and above the items table (numbering, bullets and line breaks kept)','🎞 4 new animated backgrounds','👥 Users & permissions database: developers approve new users and choose allowed/blocked menus per user, or suspend them','🔒 Name and job title are entered once (with a notice) and can only be changed by the developers','🆕 New users send an access request and wait for approval; existing users continue with default access until the developers edit it','Two builds: users build (this one) and a private developer build']},
 {v:'2.6.0',d:'2026-12-28',ar:['🖨 معاينة الطباعة اتصلحت: الجداول بتظهر نضيفة ومنسقة (من غير مربعات الإدخال) والملاحظات كاملة، والـ landscape مش بيتقص','⚙️ خصائص الورقة وقت الطباعة: المقاس (A4/A3/A5/Letter/Legal)، الاتجاه، الهوامش، التكبير (ملاءمة العرض/الصفحة/نسبة)، حجم الخط، إخفاء العنوان/الشبكة/الملاحظات، تظليل الصفوف، ترقيم الصفحات، وبتتحفظ','📄 تبويب جديد «مستندات»: إنشاء وتعديل ملفات Word وExcel جوه البرنامج واستخدامها كنماذج للطباعة','Excel: معادلات (80+ دالة)، تنسيق، دمج، حدود، تجميد، ترتيب وفلتر، تنسيق شرطي، قوائم منسدلة، تعبئة تلقائية، تراجع/إعادة، أوراق متعددة، استيراد/تصدير xlsx وCSV','Word: خطوط وأحجام وألوان، قوائم، جداول، صور، مربعات اختيار وخطوط تعبئة وتوقيع، ترويسة وتذييل، إعداد الصفحة، بحث واستبدال، تصدير docx/doc/html','المستندات بتتزامن بين الأجهزة'],en:['🖨 Print preview fixed: clean formatted tables (no input boxes), full notes, landscape no longer clipped','⚙️ Print-time page properties: paper size, orientation, margins, scaling, font size, hide header/grid/notes, zebra, page numbers; saved','📄 New "Documents" tab: create and edit Word and Excel files inside the app to use as printable forms','Excel: formulas (80+ functions), formatting, merge, borders, freeze, sort/filter, conditional formatting, dropdowns, fill, undo/redo, multiple sheets, xlsx/CSV import/export','Word: fonts, sizes, colors, lists, tables, images, checkboxes, fill-in lines, signature, header/footer, page setup, find/replace, docx/doc/html export','Documents sync across devices']},
 {v:'2.5.0',d:'2026-12-27',ar:['📋 أكواد التوريدات (1630 لوح كامل من ملف التوريدات) جوه البرنامج، بتظهر في القائمة وتكمّل الاسم لوحدها','نوعية الشغل بقت: نمطي / توريدات / نمطي + توريدات في نفس الشحنة','رسالة توضيح لو كتبت كود أو اسم توريدات في شحنة نمطي (أو العكس)','🏙 مدينة نصر بقت 3 أقسام: أول وثان وثالث','🔧 خطة التصنيع بتكتب جنب كل شحنة عنوانها (أو اسم العميل)','↩ زر رجوع من قيد التنفيذ للشحنات الجديدة، وزر استئناف تكمّل بيه بنفس البيانات','👤 اسم المستخدم والمسمى الوظيفي إجباريين قبل دخول البرنامج، والاسم لازم يكون اسم شخص حقيقي'],en:['📋 Supplies codes (1630 complete panels from the supplies file) built in: they show in the list and auto-fill the name','Work type: Standard / Supplies / Standard + Supplies in one shipment','Clarification message when a supplies code or name is entered in a Standard shipment (or the reverse)','🏙 Nasr City split into 3 sections','🔧 Manufacturing plan shows each shipment title (or customer) next to its number','↩ Move an in-progress shipment back to New and Resume it later with the same data','👤 Username and job title are mandatory before entering; the name must be a real person name']},
