@@ -1083,7 +1083,7 @@ const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
 const BUILD='user';
-const APP_VERSION='2.7.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.7.2',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1610,6 +1610,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.7.2',d:'2026-12-29',ar:['📄 زرار «مستندات» بقى مع الأزرار الصغيرة تحت المربعات (التنبيهات / خطة التصنيع / مستندات / نشاط اليوم) بدل ما كان جوه قيد التصنيع'],en:['📄 The Documents button moved next to the small buttons under the tiles']},
 {v:'2.7.1',d:'2026-12-29',ar:['🔍 مربع البحث في الرئيسية بقى بيدور في كل أكواد التوريدات (1832 كود) بالكود أو بالاسم'],en:['🔍 Home search now covers all supply codes (1832) by code or name']},
 {v:'2.7.0',d:'2026-12-29',ar:['📋 كل أكواد ملف اصناف التوريدات55 (1832 كود) بقت جوه البرنامج','📝 الملاحظات بتظهر منظمة بعرض الصفحة تحت بيانات الشحنة وفوق جدول الأصناف (الترقيم والنقط والأسطر زي ما كتبتها)','🎞 4 خلفيات متحركة جديدة: شرارات صاعدة، نبض دوائر، ماسح ضوئي، تيار متدفق','👥 قاعدة المستخدمين والصلاحيات: المطورين بيوافقوا على المستخدمين الجدد ويحددوا القوائم المسموحة والممنوعة لكل مستخدم أو يوقفوه','🔒 الاسم والمسمى الوظيفي بيتكتبوا مرة واحدة (مع تنبيه) ومبقاش ممكن تغييرهم غير من المطورين','🆕 المستخدم الجديد بيبعت طلب دخول ويستنى الموافقة، والمستخدمين الحاليين بيكملوا بصلاحيات افتراضية لحد ما المطورين يعدلوها','نسختين من البرنامج: نسخة المستخدمين (الحالية) ونسخة المطورين الخاصة'],en:['📋 All codes from the supplies file (1832) are now built in','📝 Notes show neatly full-width under the shipment data and above the items table (numbering, bullets and line breaks kept)','🎞 4 new animated backgrounds','👥 Users & permissions database: developers approve new users and choose allowed/blocked menus per user, or suspend them','🔒 Name and job title are entered once (with a notice) and can only be changed by the developers','🆕 New users send an access request and wait for approval; existing users continue with default access until the developers edit it','Two builds: users build (this one) and a private developer build']},
 {v:'2.6.0',d:'2026-12-28',ar:['🖨 معاينة الطباعة اتصلحت: الجداول بتظهر نضيفة ومنسقة (من غير مربعات الإدخال) والملاحظات كاملة، والـ landscape مش بيتقص','⚙️ خصائص الورقة وقت الطباعة: المقاس (A4/A3/A5/Letter/Legal)، الاتجاه، الهوامش، التكبير (ملاءمة العرض/الصفحة/نسبة)، حجم الخط، إخفاء العنوان/الشبكة/الملاحظات، تظليل الصفوف، ترقيم الصفحات، وبتتحفظ','📄 تبويب جديد «مستندات»: إنشاء وتعديل ملفات Word وExcel جوه البرنامج واستخدامها كنماذج للطباعة','Excel: معادلات (80+ دالة)، تنسيق، دمج، حدود، تجميد، ترتيب وفلتر، تنسيق شرطي، قوائم منسدلة، تعبئة تلقائية، تراجع/إعادة، أوراق متعددة، استيراد/تصدير xlsx وCSV','Word: خطوط وأحجام وألوان، قوائم، جداول، صور، مربعات اختيار وخطوط تعبئة وتوقيع، ترويسة وتذييل، إعداد الصفحة، بحث واستبدال، تصدير docx/doc/html','المستندات بتتزامن بين الأجهزة'],en:['🖨 Print preview fixed: clean formatted tables (no input boxes), full notes, landscape no longer clipped','⚙️ Print-time page properties: paper size, orientation, margins, scaling, font size, hide header/grid/notes, zebra, page numbers; saved','📄 New "Documents" tab: create and edit Word and Excel files inside the app to use as printable forms','Excel: formulas (80+ functions), formatting, merge, borders, freeze, sort/filter, conditional formatting, dropdowns, fill, undo/redo, multiple sheets, xlsx/CSV import/export','Word: fonts, sizes, colors, lists, tables, images, checkboxes, fill-in lines, signature, header/footer, page setup, find/replace, docx/doc/html export','Documents sync across devices']},
@@ -3117,7 +3118,7 @@ function accState(){
   return{m:'pending'}}
 const SUBP={sheets:'progress',plan:'plan',rj:'rj',docs:'docs'};
 function canSub(x){const a=accState();if(a.m==='dev')return true;if(a.m!=='ok')return false;return a.perm[SUBP[x]||x]!==false}
-function canTab(k){const a=accState();if(a.m==='dev')return true;if(a.m!=='ok')return false;if(k==='home'||k==='guide'||k==='settings')return true;if(k==='progress')return ['sheets','plan','rj','docs'].some(canSub);return a.perm[k]!==false}
+function canTab(k){const a=accState();if(a.m==='dev')return true;if(a.m!=='ok')return false;if(k==='home'||k==='guide'||k==='settings')return true;if(k==='progress')return ['sheets','plan','rj'].some(canSub);return a.perm[k]!==false}
 const admOk=()=>{const a=accState();return a.m==='dev'||(a.m==='ok'&&a.perm.settings===true)};
 function accAct(a,v){
   const deny=()=>{toast(AX('🔒 القائمة دي غير مسموحة لحسابك','🔒 This menu is not allowed for your account'));return false};
@@ -3142,7 +3143,7 @@ function accGuard(){
     if(wall)wall.remove();
     if(ui.authed&&$('#app').style.display==='none')$('#app').style.display='block';
     if(!canTab(ui.tab)){ui.tab='home';ui.sheetId=null;ui.delId=null}
-    if(ui.tab==='progress'&&!canSub(ui.sub)){ui.sub=['sheets','plan','rj','docs'].find(canSub)||'sheets'}
+    if(ui.tab==='progress'&&!canSub(ui.sub)){ui.sub=['sheets','plan','rj'].find(canSub)||'sheets'}
     return true}
   $('#app').style.display='none';let w=wall;
   if(!w){w=document.createElement('div');w.id='accwall';document.body.appendChild(w)}
@@ -3219,7 +3220,7 @@ function render(){wmSet();
   if(ui.sheetId&&(ui.tab==='progress'||ui.tab==='done')&&getShip(ui.sheetId)){m.innerHTML=sheetView(getShip(ui.sheetId));refreshStage(getShip(ui.sheetId));return}
   if(ui.delId&&ui.tab==='deliv'&&getShip(ui.delId)){m.innerHTML=delivView(getShip(ui.delId));refreshDel(getShip(ui.delId));return}
   ui.sheetId=null;ui.delId=null;
-  m.innerHTML=ui.tab==='home'?viewHome():ui.tab==='deliv'?viewDeliv():ui.tab==='cust'?viewCust():ui.tab==='reports'?viewReports():ui.tab==='alerts'?viewAlerts():ui.tab==='tasks'?viewTasks():ui.tab==='new'?viewNew():ui.tab==='progress'?viewProg():ui.tab==='done'?viewDone():ui.tab==='stock'?viewStock():ui.tab==='guide'?viewGuide():viewSettings();
+  m.innerHTML=ui.tab==='home'?viewHome():ui.tab==='deliv'?viewDeliv():ui.tab==='cust'?viewCust():ui.tab==='reports'?viewReports():ui.tab==='alerts'?viewAlerts():ui.tab==='tasks'?viewTasks():ui.tab==='new'?viewNew():ui.tab==='progress'?viewProg():ui.tab==='docs'?`<div class="toolbar"><h2>📄 ${AX('مستندات','Documents')}</h2></div>`+viewDocs():ui.tab==='done'?viewDone():ui.tab==='stock'?viewStock():ui.tab==='guide'?viewGuide():viewSettings();
 }
 const delRem=s=>s.items.reduce((a,it)=>a+Math.max(0,(+it.qty||0)-total(it.deliv)),0);
 function viewHome(){
@@ -3228,7 +3229,7 @@ function viewHome(){
   const tl=[['new','📥',t('tabNew'),cnt('new')],['progress','🏭',t('tabProg'),cnt('progress')],['deliv','🚚',t('tabDeliv'),pend],['done','✅',t('tabDone'),cnt('done')],['cust','👥',t('tabCust'),customers().length],['stock','🏬',t('tabStock'),skRows().length],['reports','📊',t('tabRep'),''],['alerts','🔔',t('tabAlerts'),an]];
   const te=dayEntries().filter(e=>e.day===todayISO());const pcs=te.reduce((a,e)=>a+(e.n||0),0);
   return `<div class="home"><div class="psrch"><div class="pbox"><span>🔍</span><input id="ps-q" type="search" autocomplete="off" placeholder="${t('prodSearch')}" value="${esc(ui.psq||'')}"><button class="btn sm" data-act="scanSearch" title="${t('scan')}" style="flex:none">📷</button></div><div class="psres" id="ps-res"></div></div>${canTab('tasks')?tkHomeTabs():''}${updBanner()}<div class="tiles">${tl.filter(x=>canTab(x[0])).map(x=>`<button class="tile ${x[0]}" data-act="tab" data-v="${x[0]}"><span class="ti">${x[1]}</span><b>${x[2]}</b><span class="tn">${x[3]}</span></button>`).join('')}</div>
-  <div class="row" style="justify-content:center;margin-top:18px">${canTab('alerts')?`<button class="btn ${an?'bad':''}" data-act="tab" data-v="alerts">🔔 ${t('tabAlerts')}${an?' ('+an+')':''}</button>`:''}${canSub('plan')?`<button class="btn" data-act="goPlan">📋 ${t('plan')}</button>`:''}<button class="btn" data-act="todayLog">📅 ${t('todayAct')}: ${te.length} ${t('moves')}${pcs?' · '+pcs+' '+t('piece'):''}</button></div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px">${canTab('alerts')?`<button class="btn ${an?'bad':''}" data-act="tab" data-v="alerts">🔔 ${t('tabAlerts')}${an?' ('+an+')':''}</button>`:''}${canSub('plan')?`<button class="btn" data-act="goPlan">📋 ${t('plan')}</button>`:''}${canTab('docs')?`<button class="btn" data-act="tab" data-v="docs">📄 ${AX('مستندات','Documents')}</button>`:''}<button class="btn" data-act="todayLog">📅 ${t('todayAct')}: ${te.length} ${t('moves')}${pcs?' · '+pcs+' '+t('piece'):''}</button></div></div>`;
 }
 function progBar(s){const p=prog(s);return `<div class="pbar"><i style="width:${p.pct}%"></i></div><div class="muted">${t('sumOut')}: ${p.out} / ${p.req} (${p.pct}%)</div>`}
 function shipCard(s,kind){
@@ -3246,11 +3247,10 @@ function shipCard(s,kind){
 function viewNew(){const l=state.shipments.filter(s=>s.status==='new').sort(shipOrder);
   return `<div class="toolbar"><h2>${t('tabNew')}</h2><button class="btn pri" data-act="newShip">+ ${t('newShip')}</button></div>`+stageView(l,'new',t('noNew'))}
 function viewProg(){
-  const sb=[['sheets',t('sheets')],['plan','📋 '+t('plan')],['rj','⚠️ '+t('rejects')],['docs','📄 '+(lang()==='ar'?'مستندات':'Documents')]];
+  const sb=[['sheets',t('sheets')],['plan','📋 '+t('plan')],['rj','⚠️ '+t('rejects')]];
   const head=`<div class="toolbar"><h2>${t('tabProg')}</h2></div><div class="noprint" style="margin-bottom:12px;overflow-x:auto"><div class="seg">${sb.filter(x=>canSub(x[0])).map(x=>`<button data-act="sub" data-v="${x[0]}" class="${ui.sub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>`;
   if(ui.sub==='plan')return head+viewPlan();
   if(ui.sub==='rj')return head+viewRej();
-  if(ui.sub==='docs')return head+viewDocs();
   const l=state.shipments.filter(x=>x.status==='progress').sort(shipOrder);
   return head+stageView(l,'progress',t('noProg'));
 }
