@@ -556,6 +556,7 @@ html[data-anim=off] .lks{animation:none}
 .sgo:hover,.sgo:active{background:var(--inp)}.sgo b{direction:ltr;unicode-bidi:isolate;white-space:nowrap}.sgo span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.cs{--tc:#7c3aed}.tile.line{--tc:#e11d74}
 #qt-form .xs-w{overflow-x:auto}#qt-form table.xs{min-width:620px}#qt-form table.xs input{width:100%;min-width:60px}#qt-form td.qtl{white-space:nowrap;font-weight:700;padding:0 6px}
+.enfbox{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--inp)}
 .qsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .qtg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--inp);border:1px solid var(--bd)}
 .qtg.open{background:#e0efff;color:#1558a0;border-color:#b6d4f5}.qtg.conv,.qtg.ok{background:#dcf5e8;color:#16895a;border-color:#b3e4cb}.qtg.lost{background:#fde6e3;color:#c23b2e;border-color:#f3bcb5}.qtg.cf{background:#fff4d6;color:#a86a00;border-color:#f0d58a}
@@ -1104,7 +1105,7 @@ const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
 const BUILD='user';
-const APP_VERSION='2.8.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.9.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1631,6 +1632,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.9.0',d:'2026-12-30',ar:['🛡 حماية قوية على السيرفر نفسه: كل جهاز له مفتاح سري، والسيرفر بيرفض أي تعديل من جهاز مش معتمد أو من مستخدم مالوش صلاحية القائمة أو مرحلة الإنتاج/العرض، وبيرجّع التعديل المرفوض تلقائيًا. المطور بيفعّلها من الإعدادات بعد اعتماد أجهزة المستخدمين','⚡ مزامنة أسرع: إرسال فوري تقريبًا، دفعات أكبر، إعادة اتصال أسرع، ومزامنة عند الرجوع للتطبيق','📖 دليل المستخدم اتحدّث بأقسام خدمة العملاء ومتابعة خط الانتاج والحسابات والحماية'],en:['🛡 Server-side protection with per-device secret keys; rejected changes are reverted automatically','⚡ Faster sync','📖 User guide updated']},
 {v:'2.8.0',d:'2026-12-30',ar:['💬 قائمة جديدة «خدمة العملاء»: استقبال طلب التسعير، جدول بـ ٦ مراحل لعرض السعر (التكاليف ← الحسابات ← المدير المالي ← المدير التنفيذي ← الإرسال ← المتابعة)، شيت عرض سعر جاهز للطباعة باللوجو واسم المصنع (بنود وأسعار وخصم وضريبة ١٤٪ اختيارية)، ومجلد منظم لكل العروض','🔁 زرار «تحويل عرض السعر لشحنة جديدة» بعد اكتمال المراحل','🛠 قائمة جديدة «متابعة خط الانتاج» بين قيد التنفيذ والشحن: ٨ مراحل تصنيع، كل مرحلة مشرفها فقط يعلّم الكميات المنجزة وبيكتب ملاحظاته، ومشرف المرحلة التالية لازم يؤكد العدد المستلم قبل ما يبدأ','📦 بعد اكتمال المراحل الـ ٨: علامة «جاهزة للتسليم» وزرار اعتماد بيضيف الكميات كمنتج تام','🏭 بيانات جديدة في الشحنة وعرض السعر: سُمك الصاج، نوع الصاج، نوع اللحام، نوع البودرة، اللوجو — وبتظهر في ملف الشحنة','🏠 الرئيسية بقت ١٠ مربعات (٥ فوق و٥ تحت)','👥 مسؤوليات المراحل بتتحدد لكل مستخدم من قاعدة المستخدمين'],en:['💬 New “Customer service” menu: 6-stage quote table, printable quote sheet with logo, quotes folder, and quote → new shipment conversion','🛠 New “Production line tracking” menu: 8 stages, supervisor-only quantity ticks, next-stage count confirmation, ready badge + approve as finished product','🏭 New specs: sheet thickness, sheet type, welding, powder, logo','🏠 Home now has 10 tiles','👥 Stage responsibilities per user']},
 {v:'2.7.2',d:'2026-12-29',ar:['📄 زرار «مستندات» بقى مع الأزرار الصغيرة تحت المربعات (التنبيهات / خطة التصنيع / مستندات / نشاط اليوم) بدل ما كان جوه قيد التصنيع'],en:['📄 The Documents button moved next to the small buttons under the tiles']},
 {v:'2.7.1',d:'2026-12-29',ar:['🔍 مربع البحث في الرئيسية بقى بيدور في كل أكواد التوريدات (1832 كود) بالكود أو بالاسم'],en:['🔍 Home search now covers all supply codes (1832) by code or name']},
@@ -3121,6 +3123,17 @@ ${L.length?`<div class="grid">${L.map(d=>`<div class="card dcf"><div class="dcfh
 }
 
 
+/* ---- device token (v2.9) ---- */
+function sha256hex(s){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(s),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);const R=(x,c)=>(x>>>c)|(x<<(32-c));
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3),s1=R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let [a,b2,c,d,e,f,g,hh]=H;for(let i=0;i<64;i++){const S1=R(e,6)^R(e,11)^R(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=R(a,2)^R(a,13)^R(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+    H=[(H[0]+a)|0,(H[1]+b2)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+hh)|0]}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+function devTokV(){if(!state.settings.devTok){const a=new Uint8Array(32);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<32;i++)a[i]=Math.floor(Math.random()*256)}state.settings.devTok=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save0()}return state.settings.devTok}
+const devTokH=()=>sha256hex(devTokV());
 /* ===================== users / access (v2.7) ===================== */
 const AX=(a,e)=>lang()==='ar'?a:e;
 const PERMS=[['cs','💬','خدمة العملاء (عروض الأسعار)','Customer service (quotes)'],['new','📥','شحنات جديدة','New shipments'],['progress','🏭','قيد التصنيع (الجداول)','In production (sheets)'],['line','🛠','متابعة خط الانتاج','Production line tracking'],['plan','📋','خطة التصنيع','Manufacturing plan'],['rj','⚠️','المرفوضات','Rejects'],['docs','📄','المستندات (Word/Excel)','Documents (Word/Excel)'],['deliv','🚚','الشحن والتصدير','Shipping'],['done','✅','الشحنات المكتملة','Completed shipments'],['cust','👥','العملاء','Customers'],['stock','🏬','المخزن','Stock'],['reports','📊','التقارير','Reports'],['alerts','🔔','التنبيهات','Alerts'],['tasks','📝','المهام والملاحظات','Tasks & notes'],['settings','⚙️','الإعدادات المتقدمة (نسخ احتياطي / مزامنة / تحديث / مسح)','Advanced settings (backup / sync / update / wipe)']];
@@ -3148,8 +3161,8 @@ function accAct(a,v){
 function accRegister(){
   if(isDevOn()||!profOk())return;
   const nk=myNk(),m=state.myReq;
-  if(!m||m.nk!==nk||m.name!==state.settings.username||m.job!==state.settings.jobTitle||m.ver!==APP_VERSION){
-    state.myReq={dev:DEV,nk:nk,name:state.settings.username,job:state.settings.jobTitle,ts:(m&&m.ts)||Date.now(),legacy:!!(state.settings.acc&&state.settings.acc.legacy),plat:platL(),ver:APP_VERSION,build:BUILD};save()}}
+  if(!m||m.nk!==nk||m.name!==state.settings.username||m.job!==state.settings.jobTitle||m.ver!==APP_VERSION||m.th!==devTokH()){
+    state.myReq={dev:DEV,nk:nk,name:state.settings.username,job:state.settings.jobTitle,ts:(m&&m.ts)||Date.now(),legacy:!!(state.settings.acc&&state.settings.acc.legacy),plat:platL(),ver:APP_VERSION,build:BUILD,th:devTokH()};save()}}
 function accSync(){
   if(isDevOn())return;const u=accFind();if(!u||u.status!=='approved')return;let ch=0;
   if(u.name&&state.settings.username!==u.name){state.settings.username=u.name;ch=1}
@@ -3180,16 +3193,25 @@ function accGuard(){
 const accUsers=()=>(state.users||[]).filter(u=>u.status!=='removed');
 function accPending(){
   const L=[];const reqs=(state.reqs||[]).slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
-  reqs.forEach(r=>{const u=(state.users||[]).find(x=>(x.devs||[]).includes(r.dev));if(u)return;
+  reqs.forEach(r=>{const u=(state.users||[]).find(x=>(x.devs||[]).includes(r.dev));if(u){if(u.status==='approved'&&r.th&&!(u.toks||[]).includes(r.th))L.push({r,same:u,rekey:true});return}
     const same=(state.users||[]).find(x=>x.nk===r.nk&&x.status==='approved');L.push({r,same})});return L}
+let ENF=null;
+async function enfLoad(){try{await syTok();const r=await syFetch('/rest/v1/rpc/deltaimo_enforce_get',{method:'POST',body:{}});if(r.ok){ENF=await r.json()===true;const b=$('#enf-box');if(b)b.outerHTML=enfBox()}}catch(e){}}
+function enfBox(){
+  if(ENF===null&&syOn())setTimeout(enfLoad,120);
+  const no=(state.users||[]).filter(u=>u.status==='approved'&&!(u.toks||[]).length).length;
+  return `<div class="enfbox" id="enf-box"><b>🛡 ${AX('الحماية القوية على السيرفر','Server-side protection')}</b>: ${ENF===null?'…':ENF?`<span class="tag done">${AX('مفعّلة','ON')}</span>`:`<span class="tag bad">${AX('مطفية','OFF')}</span>`}
+  <div class="muted" style="font-size:12px;margin:4px 0">${AX('لما تتفعل، السيرفر نفسه بيرفض أي كتابة من جهاز مش معتمد أو من مستخدم بدون الصلاحية/المرحلة، حتى لو اتلاعب في التطبيق. اعتمد أجهزة المستخدمين الحاليين الأول (قسم طلبات الانضمام) وبعدين فعّلها.','When ON, the server itself rejects writes from unapproved devices or users lacking the permission/stage, even if the app is tampered with. First approve the current users’ devices (requests below), then turn it ON.')}${no?` <b style="color:var(--bad)">${AX('مستخدمين بدون جهاز معتمد: ','Users without an approved device: ')}${no}</b>`:''}</div>
+  <div class="row"><button class="btn sm ${ENF?'bad':'ok'}" data-act="accEnf" data-v="${ENF?'0':'1'}">${ENF?AX('إيقاف الحماية','Turn OFF'):AX('تفعيل الحماية','Turn ON')}</button><button class="btn sm" data-act="accEnfRef">↻</button></div></div>`}
 function accCard(){
   if(BUILD==='dev'&&!isDevOn()){return `<div class="card"><h3>🛠 ${AX('تفعيل نسخة المطورين','Activate developer build')}</h3><div class="muted" style="margin-bottom:8px">${AX('اكتب مفتاح المطورين مرة واحدة على الجهاز ده.','Enter the developer key once on this device.')}</div><div class="fld"><input id="ac-key" dir="ltr" placeholder="DLT-XXXX-XXXX-XXXX" autocomplete="off"></div><div id="ac-err" class="muted" style="color:var(--bad);min-height:18px"></div><button class="btn pri" data-act="accDevKey">${AX('تفعيل','Activate')}</button></div>`}
   if(!isDevOn())return '';
   const P=accPending(),U=accUsers();
-  const pend=P.length?P.map(x=>{const r=x.r;return `<div class="uq"><div><b>${esc(r.name)}</b> · ${esc(r.job||'')}<div class="muted" style="font-size:12px">${esc(r.plat||'')} · v${esc(r.ver||'')} · ${r.ts?fmtDate(r.ts):''} · <span dir="ltr">${esc(r.dev)}</span>${r.legacy?' · <span class="tag">'+AX('مستخدم حالي (شغال بصلاحيات افتراضية)','existing user (default access)')+'</span>':''}${x.same?' · <span class="tag done">'+AX('جهاز جديد لمستخدم معروف','new device of a known user')+'</span>':''}</div></div><div class="row"><button class="btn sm ok" data-act="accApprove" data-id="${esc(r.dev)}">✔ ${x.same?AX('ربط الجهاز','Link device'):AX('موافقة','Approve')}</button><button class="btn sm bad" data-act="accReject" data-id="${esc(r.dev)}">✖ ${AX('رفض','Reject')}</button></div></div>`}).join(''):`<div class="muted">${AX('مفيش طلبات جديدة','No new requests')}</div>`;
+  const pend=P.length?P.map(x=>{const r=x.r;return `<div class="uq"><div><b>${esc(r.name)}</b> · ${esc(r.job||'')}<div class="muted" style="font-size:12px">${esc(r.plat||'')} · v${esc(r.ver||'')} · ${r.ts?fmtDate(r.ts):''} · <span dir="ltr">${esc(r.dev)}</span>${r.legacy?' · <span class="tag">'+AX('مستخدم حالي (شغال بصلاحيات افتراضية)','existing user (default access)')+'</span>':''}${x.rekey?' · <span class="tag">'+AX('جهاز محتاج اعتماد أمني (إصدار جديد)','device needs security approval (new version)')+'</span>':x.same?' · <span class="tag done">'+AX('جهاز جديد لمستخدم معروف','new device of a known user')+'</span>':''}</div></div><div class="row"><button class="btn sm ok" data-act="accApprove" data-id="${esc(r.dev)}">✔ ${x.rekey?AX('اعتماد الجهاز','Approve device'):x.same?AX('ربط الجهاز','Link device'):AX('موافقة','Approve')}</button>${x.rekey?'':`<button class="btn sm bad" data-act="accReject" data-id="${esc(r.dev)}">✖ ${AX('رفض','Reject')}</button>`}</div></div>`}).join(''):`<div class="muted">${AX('مفيش طلبات جديدة','No new requests')}</div>`;
   const usr=U.length?U.map(u=>{const n=PERMS.filter(p=>(u.perm||{})[p[0]]!==false&&!(p[0]==='settings'&&(u.perm||{}).settings!==true)).length;return `<div class="uq"><div><b>${esc(u.name)}</b> · ${esc(u.job||'')} <span class="tag ${u.status==='approved'?'done':'bad'}">${u.status==='approved'?AX('مفعّل','Active'):AX('موقوف','Blocked')}</span><div class="muted" style="font-size:12px">${(u.devs||[]).length} ${AX('جهاز','device(s)')} · ${AX('قوائم مسموحة','allowed')}: ${n}/${PERMS.length}</div></div><button class="btn sm" data-act="accEdit" data-id="${esc(u.nk)}">✏️ ${AX('الصلاحيات','Access')}</button></div>`}).join(''):`<div class="muted">${AX('لسه مفيش مستخدمين معتمدين','No approved users yet')}</div>`;
   return `<div class="card" id="usersCard"><h3>👥 ${AX('قاعدة المستخدمين والصلاحيات','Users & permissions database')} <span class="tag done">🛠 ${AX('المطورين','Developer')}</span></h3>
   <div class="muted" style="margin-bottom:8px">${AX('الاسم والمسمى الوظيفي بيتغيروا من هنا بس. المستخدم الجديد بيبعت طلب وانت بتوافق وتحدد القوائم المسموحة.','Name and job title can only be changed here. New users send a request and you approve and choose the allowed menus.')}</div>
+  ${enfBox()}
   <h4 style="margin:8px 0 4px">📥 ${AX('طلبات الانضمام','Join requests')} (${P.length})</h4>${pend}
   <h4 style="margin:12px 0 4px">✅ ${AX('المستخدمين','Users')} (${U.length})</h4>${usr}</div>`}
 function accEditModal(u,isNew){
@@ -3215,8 +3237,13 @@ async function accHandle(a,el){
     if(a==='accReject'){if(!await askC(AX('رفض وإيقاف الطلب ده؟','Reject and block this request?')))return true;
       u=u?JSON.parse(JSON.stringify(u)):{nk:r.nk,name:r.name,job:r.job,status:'blocked',perm:permFrom([]),devs:[],created:Date.now()};
       if(!u.devs.includes(r.dev))u.devs.push(r.dev);if(!(state.users||[]).find(x=>x.nk===r.nk))u.status='blocked';usPut(u);render();return true}
-    if(u){u=JSON.parse(JSON.stringify(u));if(!u.devs.includes(r.dev))u.devs.push(r.dev);usPut(u);toast(AX('✅ تم ربط الجهاز','✅ Device linked'));render();return true}
-    u={nk:r.nk,name:r.name,job:r.job,status:'approved',perm:defPerm(),devs:[r.dev],created:Date.now()};accEditModal(u,true);return true}
+    if(u){u=JSON.parse(JSON.stringify(u));if(!u.devs.includes(r.dev))u.devs.push(r.dev);u.toks=u.toks||[];if(r.th&&!u.toks.includes(r.th))u.toks.push(r.th);usPut(u);toast(AX('✅ تم ربط الجهاز','✅ Device linked'));render();return true}
+    u={nk:r.nk,name:r.name,job:r.job,status:'approved',perm:defPerm(),devs:[r.dev],toks:r.th?[r.th]:[],created:Date.now()};accEditModal(u,true);return true}
+  if(a==='accEnfRef'){await enfLoad();return true}
+  if(a==='accEnf'){const on=el.dataset.v==='1';
+    if(on&&!await askC(AX('تفعيل الحماية القوية؟ أي جهاز مش معتمد هيتمنع من الكتابة على السيرفر.','Turn ON server protection? Unapproved devices will be blocked from writing.'),{ok:AX('تفعيل','Turn ON'),danger:false}))return true;
+    try{await syTok();const r=await syFetch('/rest/v1/rpc/deltaimo_enforce_set',{method:'POST',body:{k:state.settings.devKey||'',on_:on}});if(!r.ok)throw 0;ENF=on;toast(on?AX('🛡 الحماية اتفعلت','🛡 Protection ON'):AX('الحماية اتوقفت','Protection OFF'));render()}catch(e){toast(AX('فشل — محتاج اتصال والمزامنة شغالة','Failed — needs connection and sync on'))}
+    return true}
   if(a==='accEdit'){const u=(state.users||[]).find(x=>x.nk===el.dataset.id);if(u)accEditModal(JSON.parse(JSON.stringify(u)),false);return true}
   if(a==='accPre'){const v=el.dataset.v;const list=v==='none'?[]:PERM_PRE[v];document.querySelectorAll('#modal [data-pm]').forEach(c=>{c.checked=list.includes(c.dataset.pm)});return true}
   if(a==='accSaveUser'){const nm=($('#us-name').value||'').replace(/\s+/g,' ').trim(),jb=($('#us-job').value||'').replace(/\s+/g,' ').trim();
@@ -3224,7 +3251,7 @@ async function accHandle(a,el){
     const perm={};document.querySelectorAll('#modal [data-pm]').forEach(c=>{perm[c.dataset.pm]=c.checked});const roles={};document.querySelectorAll('#modal [data-rl]').forEach(c=>{if(c.checked)roles[c.dataset.rl]=true});
     const old=(state.users||[]).find(x=>x.nk===el.dataset.id);const nk=nkOf(nm);
     const base=old?JSON.parse(JSON.stringify(old)):{devs:[],created:Date.now()};
-    if(!old){const r=(state.reqs||[]).find(x=>x.nk===el.dataset.id);if(r)base.devs=[r.dev]}
+    if(!old){const r=(state.reqs||[]).find(x=>x.nk===el.dataset.id);if(r){base.devs=[r.dev];base.toks=r.th?[r.th]:[]}}
     if(old&&old.nk!==nk){const o2=JSON.parse(JSON.stringify(old));o2.status='removed';o2.devs=[];usPut(o2)}
     const u=Object.assign(base,{nk:nk,name:nm,job:jb,status:$('#us-st').value,perm:perm,roles:roles});usPut(u);closeModal();toast(AX('✅ اتحفظت الصلاحيات','✅ Saved'));render();return true}
   return false}
@@ -4280,7 +4307,7 @@ async function bkBuild(full){const o={app:'DeltaImo',ver:APP_VERSION,ts:Date.now
 async function bkExport(full){toast(t('bkBusy'));try{const txt=await bkBuild(full);const b=bkCfg();b.last=Date.now();b.snoozeUntil=0;save();bkBar(false);
   download('DeltaImo-backup-'+(full?'FULL-':'')+todayISO()+'.json',txt,'application/json');aud('bk.export',null,(w)=>w(full?'صدّر نسخة احتياطية كاملة (مع المرفقات)':'صدّر نسخة احتياطية','exported a '+(full?'full ':'')+'backup'));toast(t('bkDone'));if(ui.tab==='settings')render();else if(ui.tab==='home')render()}catch(e){toast(t('saveErr'))}}
 async function bkRestoreText(txt){const o=JSON.parse(txt);if(!o.state||!Array.isArray(o.state.shipments))throw 0;
-  const _kp=['username','jobTitle','profLocked','acc','accInit','devOk','devKey'].reduce((m,k)=>{if(state.settings[k]!==undefined)m[k]=state.settings[k];return m},{}),_ku=state.users,_kr=state.reqs,_km=state.myReq;
+  const _kp=['username','jobTitle','profLocked','acc','accInit','devOk','devKey','devTok'].reduce((m,k)=>{if(state.settings[k]!==undefined)m[k]=state.settings[k];return m},{}),_ku=state.users,_kr=state.reqs,_km=state.myReq;
   state=Object.assign(defState(),o.state);state.settings=Object.assign(defState().settings,o.state.settings||{},_kp);if(_ku)state.users=_ku;if(_kr)state.reqs=_kr;if(_km)state.myReq=_km;state.wipeId=WIPE_ID;migrateState();if(o.logo){logo=o.logo;try{localStorage.setItem(LOGOKEY,logo)}catch(x){}}
   if(o.blobs){for(const k of Object.keys(o.blobs)){try{const r=await fetch(o.blobs[k]);await idbPut(k,await r.blob())}catch(e){}}}
   save();aud('bk.restore',null,(w)=>w('استرجع نسخة احتياطية (','restored a backup (')+state.shipments.length+w(' شحنة)',' shipments)'));render()}
@@ -4364,8 +4391,8 @@ function syScan(){
   if(del.length&&!SY.mass)syDelKeys(del,t0);
   if(ch||del.length){saveSS();syFlushSoon()}}
 function syDelKeys(del,t0){del.forEach(key=>{const i=key.indexOf('|');SS.queue[key]={kind:key.slice(0,i),id:key.slice(i+1),data:null,deleted:true,updated_at:t0,updated_by:DEV};SS.hashes[key]='x'});saveSS();syFlushSoon()}
-let _syK=null;function syKick(){if(!syOn()||!SS.linked)return;clearTimeout(_syK);_syK=setTimeout(syScan,90)}
-let _syF=null;function syFlushSoon(){clearTimeout(_syF);_syF=setTimeout(syFlush,30);syUi()}
+let _syK=null;function syKick(){if(!syOn()||!SS.linked)return;clearTimeout(_syK);_syK=setTimeout(syScan,25)}
+let _syF=null;function syFlushSoon(){clearTimeout(_syF);_syF=setTimeout(syFlush,0);syUi()}
 function syHdr(extra){return Object.assign({apikey:syCfg().key,Authorization:'Bearer '+(SA?SA.access:syCfg().key),'Content-Type':'application/json'},extra||{})}
 async function syFetch(path,opt){opt=opt||{};const r=await fetch(syCfg().url+path,{method:opt.method||'GET',headers:syHdr(opt.headers),body:opt.body?JSON.stringify(opt.body):undefined});
   const d=r.headers.get('Date');if(d){const sv=new Date(d).getTime();if(sv)SY.off=sv-Date.now()}return r}
@@ -4374,15 +4401,23 @@ async function syTok(){if(!SA)throw new Error('noauth');if(SA.exp-Date.now()>600
   if(!r.ok){if(r.status===400||r.status===401){SA=null;lss('deltaimo.auth',null);SY.st='auth';syUi()}throw new Error('refresh')}
   const j=await r.json();SA=Object.assign(SA,{access:j.access_token,refresh:j.refresh_token||SA.refresh,exp:Date.now()+(j.expires_in||3600)*1000});lss('deltaimo.auth',SA);
   if(SY.ws&&SY.ws.readyState===1)syWsSend({topic:'realtime:deltaimo',event:'access_token',payload:{access_token:SA.access},ref:String(++_ref),join_ref:'1'});return SA.access}
+async function syRevert(keys){
+  for(const key of keys){const i=key.indexOf('|'),kind=key.slice(0,i),id=key.slice(i+1);delete SS.queue[key];
+    try{const r=await syFetch('/rest/v1/deltaimo_docs?select=kind,id,data,deleted,updated_at,updated_by,srv&kind=eq.'+encodeURIComponent(kind)+'&id=eq.'+encodeURIComponent(id));const rows=r.ok?await r.json():[];
+      if(rows[0])syApply(rows[0]);else syApply({kind,id,data:null,deleted:true,updated_at:nowS(),updated_by:'srv',srv:0})}catch(e){}}
+  saveSS();save0();syRender();toast(AX('🔒 السيرفر رفض تعديل غير مسموح لحسابك وتم التراجع عنه','🔒 The server rejected a change your account is not allowed to make; it was reverted'))}
 async function syFlush(){
   if(SY.flushing||!syOn()||!SS.linked)return;const keys=Object.keys(SS.queue);SY.pend=keys.length;if(!keys.length){syUi();return}
-  SY.flushing=true;
-  try{await syTok();const batch=keys.slice(0,60).map(k=>SS.queue[k]);const t0=performance.now();
-    const r=await syFetch('/rest/v1/rpc/deltaimo_put',{method:'POST',body:{docs:batch}});
+  SY.flushing=true;let rej=[];
+  try{await syTok();const batch=keys.slice(0,200).map(k=>SS.queue[k]);const t0=performance.now();
+    const tk=devTokV(),dk=isDevOn()?(state.settings.devKey||''):'';const body=batch.map(d=>{const o=Object.assign({},d,{t:tk});if(dk&&!o.k)o.k=dk;return o});
+    let r=await syFetch('/rest/v1/rpc/deltaimo_put3',{method:'POST',body:{docs:body}});
+    if(r.status===404)r=await syFetch('/rest/v1/rpc/deltaimo_put',{method:'POST',body:{docs:body}});
+    else if(r.ok){const j=await r.json().catch(()=>null);rej=(j&&j.rej)||[]}
     if(!r.ok)throw new Error('put '+r.status);SY.lat=Math.round(performance.now()-t0);
     batch.forEach(d=>{const k=d.kind+'|'+d.id;if(SS.queue[k]&&SS.queue[k].updated_at===d.updated_at)delete SS.queue[k]});saveSS();SY.last=Date.now();SY.err='';
-  }catch(e){SY.err=String(e.message||e);SY.flushing=false;syUi();clearTimeout(_syF);_syF=setTimeout(syFlush,Math.min(15000,2000*(1+(SY.rtN||0))));return}
-  SY.flushing=false;SY.pend=Object.keys(SS.queue).length;syUi();if(SY.pend)syFlushSoon()}
+  }catch(e){SY.err=String(e.message||e);SY.flushing=false;syUi();clearTimeout(_syF);_syF=setTimeout(syFlush,Math.min(8000,700*(1+(SY.rtN||0))));return}
+  SY.flushing=false;SY.pend=Object.keys(SS.queue).length;syUi();if(rej.length)syRevert(rej);if(SY.pend)syFlushSoon()}
 function syApply(rec){
   const key=rec.kind+'|'+rec.id;const q=SS.queue[key];if(q&&q.updated_at>rec.updated_at)return false;if(q&&q.updated_at<=rec.updated_at)delete SS.queue[key];
   const d=rec.data;const del=rec.deleted;let L=null;const rm=(arr,f)=>{const i=arr.findIndex(f);if(i>=0)arr.splice(i,1);return i};
@@ -4423,7 +4458,7 @@ function syConnect(){
     if(m.event==='phx_close'||m.event==='phx_error'){try{ws.close()}catch(e){}}};
   ws.onclose=()=>{clearInterval(SY.hb);SY.ws=null;if(syOn()){SY.st='offline';syUi();syRetry()}};
   ws.onerror=()=>{try{ws.close()}catch(e){}}}
-function syRetry(){clearTimeout(SY.rt);SY.rtN=(SY.rtN||0)+1;SY.rt=setTimeout(syConnect,Math.min(15000,800*Math.pow(1.7,SY.rtN)))}
+function syRetry(){clearTimeout(SY.rt);SY.rtN=(SY.rtN||0)+1;SY.rt=setTimeout(syConnect,Math.min(12000,250*Math.pow(1.8,SY.rtN)))}
 function syStop(){clearTimeout(SY.rt);clearInterval(SY.hb);if(SY.ws){const w=SY.ws;SY.ws=null;w.onclose=null;try{w.close()}catch(e){}}SY.st='off';syUi()}
 async function syAuth(mode,email,pw){
   const r=await fetch(syCfg().url+(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:syCfg().key,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
@@ -4466,8 +4501,8 @@ function syCard(){const c=syCfg();const on=syOn();
 async function syAdminInfo(){try{const r=await syFetch('/rest/v1/rpc/deltaimo_invite',{method:'POST',body:{renew:false}});if(r.ok){const e=$('#sy-inv');if(e)e.value=await r.json()}
   const m=await syFetch('/rest/v1/rpc/deltaimo_members_list',{method:'POST',body:{}});if(m.ok){const l=await m.json();const e=$('#sy-mem');if(e)e.innerHTML=t('syMembers')+': '+l.map(x=>esc(x.email||'')+' ('+x.role+')').join(' · ')}}catch(e){}}
 setInterval(()=>{if(syOn()){if(!SY.ws)syConnect();syTok().catch(()=>{});if(SS.linked&&Object.keys(SS.queue).length)syFlush()}},20000);
-window.addEventListener('online',()=>{if(syOn()){syConnect();syFlush()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syOn()){if(!SY.ws)syConnect();else syPull(false).catch(()=>{})}});
+window.addEventListener('online',()=>{if(syOn()){syConnect();syFlush();syPull(false).catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syOn()){if(!SY.ws)syConnect();else syPull(false).catch(()=>{});syFlush()}});
 setTimeout(()=>{if(syOn()){syConnect()}},1500);
 /* ---- automatic sync with the shared factory login (no account needed) ---- */
 const FAC_EMAIL='factory@deltaimo.app',FAC_PW='__FAC_PW__';
@@ -5203,7 +5238,19 @@ const GUIDE=[
   [['إزاي أنقل شحنة لمجلد؟','How do I move a shipment to a folder?'],['ضغطة طويلة على الشحنة ← «نقل إلى…» أو «قص» ثم «لصق هنا».','Long-press it → "Move to…" or "Cut" then "Paste here".']],
   [['البرنامج بطيء على جهازي','The app feels slow'],['من الإعدادات خلّي «الحركة» على «متوقف».','Set "Animation" to "Off" in Settings.']],
   [['إزاي أنقل بياناتي لجهاز تاني؟','How do I move my data to another device?'],['ثبّت البرنامج وافتحه على الجهاز التاني مع الإنترنت وهيسحب كل البيانات لوحده (المزامنة تلقائية). ولو مفيش إنترنت خد نسخة احتياطية من الإعدادات واسترجعها هناك.','Install and open the app on the other device with internet and it pulls everything by itself (sync is automatic). Without internet, take a backup in Settings and restore it there.']]]},
- {k:'tip',x:['لو لسه محتار في خطوة، ارجع لقسم رحلة الشحنة في أول الدليل: كل الشغل بيمشي بنفس الترتيب.','Still unsure? Go back to the journey at the top of the guide: all work follows that same order.']}]}
+ {k:'tip',x:['لو لسه محتار في خطوة، ارجع لقسم رحلة الشحنة في أول الدليل: كل الشغل بيمشي بنفس الترتيب.','Still unsure? Go back to the journey at the top of the guide: all work follows that same order.']}]},
+{id:'quotes',ic:'💬',t:['خدمة العملاء وعروض الأسعار','Customer service & quotes'],b:[
+ {k:'p',x:['القائمة دي بتستقبل طلب العميل وبتمشيه في ٦ مراحل لحد ما يتحول لشحنة. هي قبل «الشحنات الجديدة» في الرئيسية، وبتظهر بس للمستخدم اللي المطور فعّلها له.','This menu receives the customer request and runs it through 6 stages until it becomes a shipment. It sits before "New shipments" on the home screen and shows only for users the developer enabled it for.']},
+ {k:'steps',x:[['اضغط «+ طلب عرض سعر جديد» واكتب بيانات العميل ومواصفات التصنيع (سُمك الصاج، نوع الصاج، نوع اللحام، نوع البودرة، اللوجو).','Tap "+ New quote request" and enter the customer data and manufacturing specs (sheet thickness, sheet type, welding, powder, logo).'],['أضف البنود (كود، اسم، كمية، سعر الوحدة) والخصم (نسبة أو مبلغ) وفعّل ضريبة ١٤٪ لو مطلوبة، واكتب شروط الدفع ومدة السريان والتسليم. الإجمالي بيتحسب لحظيًا.','Add items (code, name, qty, unit price), a discount (percent or amount), tick 14% VAT if needed, and write payment, validity and delivery terms. Totals update live.'],['في «جدول المراحل» كل مرحلة بتتفتح بعد اللي قبلها: التكاليف ← الحسابات ← المدير المالي ← المدير التنفيذي ← الإرسال للعميل ← المتابعة الدورية. صاحب المرحلة بس بيضغط «إتمام».','In the "Stages table" each stage opens after the previous: Costing → Accounts → CFO → CEO → Send → Follow-up. Only the stage owner taps "Done".'],['اضغط على رقم العرض ثم «طباعة / معاينة» وهيطلع شيت عرض سعر جاهز باللوجو واسم المصنع.','Tap the quote number then "Print / preview" for a ready quote sheet with the logo and factory name.'],['لما كل المراحل تخلص يظهر «تحويل عرض السعر لشحنة جديدة» وبينقل العميل والبنود والمواصفات لقائمة الشحنات الجديدة.','When all stages are done, "Convert quote to a new shipment" appears and moves the customer, items and specs to New shipments.']]},
+ {k:'tip',x:['«مجلد عروض الأسعار» بيجمع كل العروض حسب العميل مع بحث وفلتر بالحالة. مواصفات التصنيع بتظهر كمان في ملف الشحنة نفسه.','The "Quotes folder" groups all quotes by customer with search and status filter. The manufacturing specs also appear in the shipment file.']}]},
+{id:'line',ic:'🛠',t:['متابعة خط الانتاج','Production line tracking'],b:[
+ {k:'p',x:['بين «قيد التنفيذ» و«الشحن والتصدير». بتتابع كل شحنة قيد التنفيذ في ٨ مراحل: التقطيع، التناية، اللحام، التنعيم بالصاروخ، الدهان، مراجعة الجودة، التصدير لقسم التركيب، التركيب والتجهيز النهائي.','Between "In production" and "Shipping". It follows each in-production shipment through 8 stages: cutting, bending, welding, grinding, painting, quality review, handover to installation, installation & final prep.']},
+ {k:'steps',x:[['الجدول الرئيسي بيوضح كل شحنة في أنهي مرحلة: ✅ تمت، 🔵 جارية بنسبة، 🟡 بانتظار تأكيد العدد، ⏳ لم تبدأ، ⚠ فرق في العدد.','The main table shows where each shipment is: ✅ done, 🔵 in progress with %, 🟡 awaiting count check, ⏳ not started, ⚠ count mismatch.'],['اضغط كود الشحنة لفتح مراحلها. مشرف المرحلة بس بيكتب الكميات المنجزة (مش أكتر من المسموح) وبيحفظ ويكتب ملاحظاته.','Tap the shipment code to open its stages. Only that stage supervisor enters the completed quantities (never above the allowed) and writes notes.'],['قبل ما مشرف المرحلة التالية يبدأ لازم يضغط «تأكيد العدد المستلم»، ولو في فرق يكتب السبب. كده بنتجنب النقص والشغل الهالك.','Before the next-stage supervisor can start he must tap "Confirm received count" and explain any difference. This prevents shortages and scrap.'],['لما تخلص المراحل الـ ٨ تظهر «جاهزة للتسليم» وزرار «اعتماد كمنتج تام» (لمشرف المرحلة ٨) بيضيف الكميات للمنتج التام فتظهر في الشحن والتصدير.','After all 8 stages "Ready for delivery" appears; the stage 8 supervisor taps "Approve as finished product" and the quantities flow to Shipping.']]},
+ {k:'warn',x:['لازم المطور يحدد من قاعدة المستخدمين مين مشرف كل مرحلة، وإلا محدش غيره هيقدر يسجل.','The developer must assign each stage supervisor in the users database; otherwise only developers can record.']}]},
+{id:'access',ic:'🛡',t:['الحسابات والصلاحيات والحماية','Accounts, permissions & protection'],b:[
+ {k:'p',x:['كل مستخدم جديد بيدخل اسمه ومسماه الوظيفي (مش بيتغيروا بعد كده إلا من المطورين)، وطلبه بيروح للمطور اللي بيوافق ويحدد القوائم المسموحة ودور المستخدم في مراحل العروض والإنتاج.','Each new user enters name and job title (changeable only by developers afterwards); the request goes to the developer who approves and sets allowed menus and the user role in quote and production stages.']},
+ {k:'ul',x:[['القوائم الممنوعة مبتظهرش أصلًا.','Menus you are not allowed to use are hidden.'],['كل جهاز له مفتاح سري خاص بيه بيتبعت مع أي تعديل، والسيرفر بيتحقق منه.','Each device has its own secret key sent with every change, and the server verifies it.'],['لما المطور يفعّل «الحماية القوية»، السيرفر نفسه بيرفض أي تعديل من جهاز مش معتمد أو من مستخدم مالوش صلاحية القائمة أو المرحلة، وبيرجّع التعديل المرفوض تلقائيًا مع رسالة.','When the developer turns on "Server protection", the server itself rejects changes from unapproved devices or users without the menu/stage permission, and automatically reverts the rejected change with a message.']]},
+ {k:'warn',x:['الحماية دي للكتابة (التعديل). قراءة البيانات لسه متاحة لأي حد معاه نسخة التطبيق لأن الدخول المشترك للمصنع مدمج فيه.','This protects writing. Reading data is still possible for anyone holding the app, because the shared factory login is built into it.']}]}
 ];
 const _gt=a=>lang()==='ar'?a[0]:a[1];
 function gdFig(b){const k=b.key,img=GIMG[k];if(!img)return '';const hs=(GHOT[k]||[]);
