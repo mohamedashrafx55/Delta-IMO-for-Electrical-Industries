@@ -398,7 +398,7 @@ html[data-anim=full] .ctxm{animation:fadeIn .1s ease}
 .rte-tb button:hover{background:rgba(127,127,127,.18)}
 .rte-tb input[type=color]{width:30px;height:30px;padding:1px;border:1px solid var(--bd,#cfd6e4);border-radius:6px;background:none;cursor:pointer}
 .rte-tb .sp{width:1px;height:22px;background:var(--bd,#cfd6e4);margin:0 2px}
-.rte{min-height:90px;max-height:300px;overflow:auto;padding:10px;outline:none;font-family:Cairo,Tahoma,sans-serif;line-height:1.7;word-break:break-word}
+.rte{min-height:90px;max-height:none;overflow:visible;padding:10px;outline:none;font-family:Cairo,Tahoma,sans-serif;line-height:1.7;word-break:break-word}
 .rte:empty:before{content:attr(data-ph);opacity:.5}
 .rte ul,.rte ol{margin:4px 0;padding-inline-start:26px}.rte p{margin:0}
 .pfnote{background:rgba(255,170,0,.14);border:1px solid rgba(255,170,0,.5);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.7;margin:6px 0}
@@ -554,6 +554,7 @@ html[data-anim=off] .lks{animation:none}
 .sgp{position:fixed;z-index:130;max-width:calc(100vw - 8px);max-height:240px;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh,0 8px 24px rgba(0,0,0,.25))}
 .sgo{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--bd);font-size:14px}.sgo:last-child{border-bottom:0}
 .sgo:hover,.sgo:active{background:var(--inp)}.sgo b{direction:ltr;unicode-bidi:isolate;white-space:nowrap}.sgo span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actlock{display:none!important}
 .tile.locked{filter:grayscale(1);cursor:not-allowed;box-shadow:none}.tile.locked>*{opacity:.38}.tile.locked:hover,.tile.locked:active{transform:none!important;box-shadow:none!important}
 .tile.cs{--tc:#7c3aed}.tile.line{--tc:#e11d74}
 #qt-form .xs-w{overflow-x:auto}#qt-form table.xs{min-width:620px}#qt-form table.xs input{width:100%;min-width:60px}#qt-form td.qtl{white-space:nowrap;font-weight:700;padding:0 6px}
@@ -1105,7 +1106,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='2.10.2',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.11.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1411,8 +1412,8 @@ function ctxItems(spec,target){
     if(s.status==='progress')it.push(A('📂',t('open'),()=>fire('openSheet',{id})),A('📦',t('stockCheck'),()=>stockCheckModal(s)),A('⚠️',t('rejects'),()=>fire('rej',{id})),A('🚚',t('openDeliv'),()=>fire('openDeliv',{id})),A('↩',t('backNew'),()=>fire('backNew',{id})),A('✅',t('finish')||'✓',()=>fire('finishShip',{id})),A('✏️',t('edit'),()=>fire('editShip',{id})));
     if(s.status==='done')it.push(A('📂',t('open'),()=>fire('openSheet',{id})),A('🚚',t('openDeliv'),()=>fire('openDeliv',{id})),A('↩️',t('reopen')||'↩',()=>fire('reopenShip',{id})));
     it.push(A('📋',t('details')||'📋',()=>fire('detail',{id})),A('📎',t('docs'),()=>fire('docs',{id})),'-',
-      A('🏷',t('rename'),()=>renameShip(id)),A('🎨',t('color'),()=>colorShip(id)),A('✂️',t('cut'),()=>cutShip(id)),A('📁',t('moveTo'),()=>moveShipModal(id)),'-');
-    ['urgent','medium','normal'].filter(p=>(s.priority||'normal')!==p).forEach(p=>it.push(A(p==='urgent'?'🔥':p==='medium'?'🟠':'⚪',t('prio')+': '+t(p==='urgent'?'pUrgent':p==='medium'?'pMedium':'pNormal'),()=>setPrio(id,p))));
+      ...(canAct('new','edit')||canAct('progress','edit')?[A('🏷',t('rename'),()=>renameShip(id)),A('🎨',t('color'),()=>colorShip(id)),A('✂️',t('cut'),()=>cutShip(id)),A('📁',t('moveTo'),()=>moveShipModal(id))]:[]),'-');
+    ['urgent','medium','normal'].filter(p=>(s.priority||'normal')!==p&&(canAct('new','edit')||canAct('progress','edit'))).forEach(p=>it.push(A(p==='urgent'?'🔥':p==='medium'?'🟠':'⚪',t('prio')+': '+t(p==='urgent'?'pUrgent':p==='medium'?'pMedium':'pNormal'),()=>setPrio(id,p))));
     if(s.status!=='new'&&lastDelivK(s)>=0)it.push(A('💬',t('waDeliv'),()=>waDeliv(id,lastDelivK(s))));
     if(c.name)it.push(A('📄',t('ctxStmt'),()=>{const g=customers().find(x=>x.ships.some(y=>y.id===id));if(g)stmtModal(g.key)}));
     it.push('-',A('📄',t('copyCode'),()=>copyTxt(s.code)));
@@ -1632,6 +1633,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.11.0',d:'2026-12-31',ar:['📝 تفاصيل الشحنة: الملاحظات بقت تحت البيانات وفوق الجدول بعرض كامل، والترقيم والتنقيط بيظهروا صح. وصندوق كتابة الملاحظات بيكبر لوحده مع النص.','🔒 المستخدم الجديد بيدخل البرنامج والـ10 قوائم مقفولة لحد ما المطور يحدد صلاحياته.','🎛 صلاحيات التحكم جوه كل قائمة: المطور بيحدد لكل مستخدم يقدر يضيف / يعدل / يحذف / يبدأ / ينهي / يسلّم / يصدّر إيه، والأزرار والخانات غير المسموحة بتختفي أو بتتقفل.'],en:['📝 Shipment details: notes now sit below the data and above the table at full width with proper numbering/bullets, and the notes editor grows with the text.','🔒 A new user enters the app with all 10 menus locked until a developer sets the access.','🎛 Per-menu action permissions: developers choose per user what they can add / edit / delete / start / finish / deliver / export; disallowed buttons and fields are hidden or locked.']},
 {v:'2.10.2',d:'2026-12-31',ar:['📋 مواصفات التصنيع بقت قوائم اختيار بقيم المصنع: سُمك الصاج (0.8 - 1 - 1.25 - 1.5 - 2 - 3)، نوع الصاج (أسود - مجلفن)، نوع اللحام (الليزر - C2 - البناطة - كهرباء)، البودرة (7035 جلدي - 7035 نصف جلدي - 7047 - 9001 - 9010 - 9013)، اللوجو (دلتا إيمو - هيمك - روشان - باور تك - إعمار)، مع خيار «أخرى» للكتابة الحرة. نفس القوائم في الشحنة الجديدة وعرض السعر.'],en:['📋 Manufacturing specs are now pick lists with the factory values (thickness, sheet type, welding, powder, logo) plus an "Other" option for free text, in both new shipments and quotes.']},
 {v:'2.10.1',d:'2026-12-31',ar:['📨 زرار «إرسال طلب للمطورين» جوه رسالة القائمة المقفولة: الطلب بيوصل للمطور في الإعدادات (طلبات فتح القوائم) وبيظهر عداد على أيقونة الإعدادات، وبضغطة سماح القائمة بتتفتح للمستخدم.'],en:['📨 A "Send request to developers" button inside the locked-menu message: developers see it in Settings (Menu access requests) with a counter on the settings icon, and one tap on Allow opens the menu for that user.']},
 {v:'2.10.0',d:'2026-12-31',ar:['📦 نسخة واحدة للجميع: اتلغت نسخة المطورين المنفصلة. أي تحديث بينزل على نفس النسخة، والتحديث بيتم من جوه البرنامج للمطورين والمستخدمين.','🛠 صلاحيات المطور بقت بكود المطورين: تكتب الكود في الإعدادات فيتبعت طلب للجهاز الرئيسي، وهو اللي يوافق (وممكن يسحب الصلاحية أو ينقل الرئاسة). أول جهاز يدخل الكود بيبقى الرئيسي.','🔒 القوائم العشر بتظهر للكل: المسموحة شغالة عادي، وغير المسموحة باهتة ومقفولة، ولو اتضغط عليها تظهر رسالة «برجاء تقديم طلب للمطورين للسماح بدخولك القائمة».','🛡 السيرفر بقى يعتبر الجهاز مطور بس لو الجهاز نفسه معتمد (الكود لوحده مش كفاية).'],en:['📦 One app for everyone: the separate developer build is gone. Every update lands on the same build and updates happen inside the app for developers and users alike.','🛠 Developer access now uses the developer code: enter it in Settings to send a request to the main device, which approves it (and can revoke or hand over the main role). The first device to enter the code becomes the main one.','🔒 All 10 menus show for everyone: allowed ones work normally, the others look dimmed and locked, and tapping one shows "Please submit a request to the developers to allow you to enter this menu".','🛡 The server only treats a device as developer if that exact device is approved (the code alone is not enough).']},
@@ -3150,18 +3152,47 @@ function accFind(){const us=state.users||[];return us.find(u=>(u.devs||[]).inclu
 function accState(){
   if(isDevOn())return{m:'dev'};
   const u=accFind();
-  if(u)return u.status==='approved'?{m:'ok',perm:Object.assign(defPerm(),u.perm||{})}:{m:'blocked'};
+  if(u)return u.status==='approved'?{m:'ok',perm:Object.assign(defPerm(),u.perm||{}),acts:u.acts}:{m:'blocked'};
   const a=state.settings.acc;if(a&&a.legacy&&a.status==='approved')return{m:'ok',perm:Object.assign(defPerm(),a.perm||{})};
-  return{m:'pending'}}
+  return{m:'ok',perm:permFrom([]),acts:actsNone(),pending:true}}
 const SUBP={sheets:'progress',plan:'plan',rj:'rj',docs:'docs'};
 function canSub(x){const a=accState();if(a.m==='dev')return true;if(a.m!=='ok')return false;return a.perm[SUBP[x]||x]!==false}
 function canTab(k){const a=accState();if(a.m==='dev')return true;if(a.m!=='ok')return false;if(k==='home'||k==='guide'||k==='settings')return true;if(k==='progress')return ['sheets','plan','rj'].some(canSub);return a.perm[k]!==false}
 const admOk=()=>{const a=accState();return a.m==='dev'||(a.m==='ok'&&a.perm.settings===true)};
+const ACTS=[['new','add','إضافة شحنة جديدة','Add a shipment'],['new','edit','تعديل الشحنات الجديدة','Edit new shipments'],['new','del','حذف الشحنات الجديدة','Delete new shipments'],['new','start','بدء التنفيذ','Start execution'],
+['progress','edit','إدخال وتعديل بيانات الجداول','Enter/edit sheet data'],['progress','back','إرجاع الشحنة للجديدة','Send back to new'],['progress','finish','إنهاء الشحنة','Finish shipment'],['progress','del','حذف شحنة قيد التنفيذ','Delete in-progress shipment'],
+['deliv','edit','تسجيل وتعديل التسليمات','Record/edit deliveries'],['done','reopen','إعادة فتح شحنة مكتملة','Reopen a completed shipment'],['done','del','حذف الشحنات المكتملة','Delete completed shipments'],
+['cust','edit','تعديل بيانات وملاحظات العملاء','Edit customers & notes'],['stock','edit','تعديل المخزن (جرد وحركات)','Edit stock (counts & moves)'],['reports','export','تصدير وطباعة التقارير','Export & print reports'],['docs','edit','إنشاء وتعديل المستندات','Create/edit documents']];
+const actsNone=()=>{const o={};ACTS.forEach(x=>o[x[0]+'.'+x[1]]=false);return o};
+const ACT_PRE={all:ACTS.map(x=>x[0]+'.'+x[1]),none:[],prod:['new.add','new.edit','new.del','new.start','progress.edit','progress.back','progress.finish','docs.edit'],store:['stock.edit','deliv.edit'],view:['reports.export']};
+function canAct(m,a){const s=accState();if(s.m==='dev')return true;if(s.m!=='ok'||s.pending)return false;if(!s.acts)return true;return s.acts[m+'.'+a]===true}
+function actReq(a,el){const id=el&&el.dataset&&el.dataset.id,sh=id?getShip(id):null,st=sh?sh.status:'';
+  switch(a){
+    case 'newShip':return['new','add'];
+    case 'editShip':return[st==='progress'||st==='done'?'progress':'new','edit'];
+    case 'delShip':return[st==='done'?'done':st==='progress'?'progress':'new','del'];
+    case 'startShip':return['new','start'];case 'backNew':return['progress','back'];case 'finishShip':return['progress','finish'];case 'reopenShip':return['done','reopen'];
+    case 'addCycle':case 'addCycleN':case 'rmCycle':case 'addAsm':case 'addAsmN':case 'rmAsm':case 'confirmSt1':case 'fillInv':case 'addRej':case 'delRej':return['progress','edit'];
+    case 'addDeliv':case 'rmDeliv':return['deliv','edit'];
+    case 'skAdd':case 'skAddT':case 'skDel':return['stock','edit'];
+    case 'editCust':case 'saveCust':case 'saveCNotes':return['cust','edit'];
+    case 'docNew':case 'docDup':case 'docDel':return['docs','edit'];
+    case 'repCsv':case 'repPrint':case 'csvRej':case 'csvPlan':case 'csvMoves':case 'csvDeliv':case 'csvCust':case 'csvSheet':case 'stmtPrint':case 'stmtCsv':return['reports','export'];
+  }return null}
+let _alq=0;
+function actLock(){
+  try{const a=accState();if(a.m==='dev')return;
+    document.querySelectorAll('#main [data-act],#modal [data-act]').forEach(el=>{const r=actReq(el.dataset.act,el);if(r&&!canAct(r[0],r[1]))el.classList.add('actlock')});
+    let mn=null;if(ui.tab==='progress'||ui.tab==='done')mn=['progress','edit'];else if(ui.tab==='deliv')mn=['deliv','edit'];else if(ui.tab==='stock')mn=['stock','edit'];else if(ui.tab==='cust')mn=['cust','edit'];else if(ui.tab==='docs')mn=['docs','edit'];
+    if(mn&&!canAct(mn[0],mn[1])){document.querySelectorAll('#main input:not([type=search]):not([data-free]),#main select:not([data-free]),#main textarea,#modal input:not([type=search]):not([data-free]),#modal select:not([data-free]),#modal textarea').forEach(e=>{if(!e.closest('.psrch'))e.disabled=true});
+      document.querySelectorAll('#main [contenteditable],#modal [contenteditable]').forEach(e=>e.setAttribute('contenteditable','false'))}}catch(e){}}
+function actWatch(){try{const mo=new MutationObserver(()=>{if(_alq)return;_alq=1;Promise.resolve().then(()=>{_alq=0;actLock()})});['#main','#modal'].forEach(q=>{const n=document.querySelector(q);if(n)mo.observe(n,{childList:true,subtree:true})})}catch(e){}}
+setTimeout(actWatch,0);
 function noPermMsg(k){const m=state.myReq,sent=k&&m&&(m.want||[]).some(x=>x.k===k);
   openModal(`<div class="mbox" style="text-align:center;max-width:380px"><div style="font-size:44px">🔒</div><p style="font-size:16px;line-height:1.9;margin:8px 0 16px">${AX('برجاء تقديم طلب للمطورين للسماح بدخولك القائمة','Please submit a request to the developers to allow you to enter this menu')}</p><div class="row" style="justify-content:center">${k&&m?(sent?`<span class="tag done">✔ ${AX('طلبك وصل للمطورين','Your request reached the developers')}</span>`:`<button class="btn ok" data-act="accWant" data-v="${esc(k)}">📨 ${AX('إرسال طلب للمطورين','Send request to developers')}</button>`):''}<button class="btn pri" data-act="closeModal">${AX('حسناً','OK')}</button></div></div>`)}
-function accAct(a,v){
+function accAct(a,v,el){
   const deny=k=>{noPermMsg(k);return false};
-  if(a==='tab'&&!canTab(v))return deny(v);if(a==='sub'&&!canSub(v))return deny(SUBP[v]||v);if(a==='goPlan'&&!canSub('plan'))return deny('plan');if(a==='newShip'&&!canTab('new'))return deny('new');return true}
+  if(a==='tab'&&!canTab(v))return deny(v);if(a==='sub'&&!canSub(v))return deny(SUBP[v]||v);if(a==='goPlan'&&!canSub('plan'))return deny('plan');if(a==='newShip'&&!canTab('new'))return deny('new');const rq=actReq(a,el);if(rq&&!canAct(rq[0],rq[1])){toast(AX('🔒 مش من صلاحياتك','🔒 Not allowed for your account'));return false}return true}
 function accRegister(){
   if(isDevOn()||!profOk())return;
   const nk=myNk(),m=state.myReq;
@@ -3261,6 +3292,7 @@ function accEditModal(u,isNew){
   <div class="fld"><label>${AX('الحالة','Status')}</label><select id="us-st"><option value="approved" ${u.status==='approved'?'selected':''}>${AX('مفعّل','Active')}</option><option value="blocked" ${u.status==='blocked'?'selected':''}>${AX('موقوف','Blocked')}</option></select></div>
   <div class="row" style="margin:6px 0"><button class="btn sm" data-act="accPre" data-v="all">${AX('الكل','All')}</button><button class="btn sm" data-act="accPre" data-v="prod">${AX('إنتاج','Production')}</button><button class="btn sm" data-act="accPre" data-v="store">${AX('مخازن وشحن','Stores')}</button><button class="btn sm" data-act="accPre" data-v="view">${AX('عرض وتقارير','View')}</button><button class="btn sm" data-act="accPre" data-v="none">${AX('لا شيء','None')}</button></div>
   <div class="pmg">${PERMS.map(p=>`<label class="pmi"><input type="checkbox" data-pm="${p[0]}" ${(u.perm||{})[p[0]]===true||((u.perm||{})[p[0]]!==false&&p[0]!=='settings'&&p[0]!=='cs')?'checked':''}> <span>${p[1]} ${AX(p[2],p[3])}</span></label>`).join('')}</div>
+  <h4 style="margin:12px 0 4px">${AX('صلاحيات التحكم داخل القوائم','Actions inside menus')}</h4><div class="pmg">${ACTS.map(x=>{const pm=PERMS.find(q=>q[0]===x[0]);return `<label class="pmi"><input type="checkbox" data-ac="${x[0]}.${x[1]}" ${(!u.acts||u.acts[x[0]+'.'+x[1]]===true)?'checked':''}> <span>${pm?pm[1]+' ':''}${AX(x[2],x[3])}</span></label>`}).join('')}</div>
   <h4 style="margin:12px 0 4px">${AX('مسؤوليات مراحل عروض الأسعار','Quote stage responsibilities')}</h4><div class="pmg">${QROLES.map(r=>`<label class="pmi"><input type="checkbox" data-rl="${r}" ${(u.roles||{})[r]?'checked':''}> <span>${esc(roleName(r))}</span></label>`).join('')}</div>
   <h4 style="margin:12px 0 4px">${AX('مشرفو مراحل خط الانتاج','Production line supervisors')}</h4><div class="pmg">${LROLES.map(r=>`<label class="pmi"><input type="checkbox" data-rl="${r}" ${(u.roles||{})[r]?'checked':''}> <span>${esc(roleName(r))}</span></label>`).join('')}</div>
   <div class="muted" style="font-size:12px;margin:8px 0">${AX('الأجهزة','Devices')}: ${(u.devs||[]).map(d=>'<span dir="ltr">'+esc(d)+'</span>').join(' · ')||'—'}</div>
@@ -3284,7 +3316,7 @@ async function accHandle(a,el){
       u=u?JSON.parse(JSON.stringify(u)):{nk:r.nk,name:r.name,job:r.job,status:'blocked',perm:permFrom([]),devs:[],created:Date.now()};
       if(!u.devs.includes(r.dev))u.devs.push(r.dev);if(!(state.users||[]).find(x=>x.nk===r.nk))u.status='blocked';usPut(u);render();return true}
     if(u){u=JSON.parse(JSON.stringify(u));if(!u.devs.includes(r.dev))u.devs.push(r.dev);u.toks=u.toks||[];if(r.th&&!u.toks.includes(r.th))u.toks.push(r.th);usPut(u);toast(AX('✅ تم ربط الجهاز','✅ Device linked'));render();return true}
-    u={nk:r.nk,name:r.name,job:r.job,status:'approved',perm:defPerm(),devs:[r.dev],toks:r.th?[r.th]:[],created:Date.now()};accEditModal(u,true);return true}
+    u={nk:r.nk,name:r.name,job:r.job,status:'approved',perm:permFrom([]),acts:actsNone(),devs:[r.dev],toks:r.th?[r.th]:[],created:Date.now()};accEditModal(u,true);return true}
   if(a==='accWOk'||a==='accWNo'){const r=(state.reqs||[]).find(x=>x.dev===el.dataset.id);const u=r&&(state.users||[]).find(x=>x.nk===r.nk);if(!u)return true;const k=el.dataset.v;const n=JSON.parse(JSON.stringify(u));
     if(a==='accWOk'){n.perm=n.perm||{};n.perm[k]=true}n.wantDone=Math.max(Date.now(),...((r.want||[]).map(w=>w.ts+1)));usPut(n);toast(a==='accWOk'?AX('✅ اتفتحت القائمة للمستخدم','✅ Menu allowed'):AX('اتسجل الرفض','Rejected'));render();return true}
   if(a==='accDevRef'){await devSync(true);await devLoad();return true}
@@ -3301,15 +3333,15 @@ async function accHandle(a,el){
     try{await syTok();const r=await syFetch('/rest/v1/rpc/deltaimo_enforce_set',{method:'POST',body:{t:devTokV(),on_:on}});if(!r.ok)throw 0;ENF=on;toast(on?AX('🛡 الحماية اتفعلت','🛡 Protection ON'):AX('الحماية اتوقفت','Protection OFF'));render()}catch(e){toast(AX('فشل — محتاج اتصال والمزامنة شغالة','Failed — needs connection and sync on'))}
     return true}
   if(a==='accEdit'){const u=(state.users||[]).find(x=>x.nk===el.dataset.id);if(u)accEditModal(JSON.parse(JSON.stringify(u)),false);return true}
-  if(a==='accPre'){const v=el.dataset.v;const list=v==='none'?[]:PERM_PRE[v];document.querySelectorAll('#modal [data-pm]').forEach(c=>{c.checked=list.includes(c.dataset.pm)});return true}
+  if(a==='accPre'){const v=el.dataset.v;const list=v==='none'?[]:PERM_PRE[v];document.querySelectorAll('#modal [data-pm]').forEach(c=>{c.checked=list.includes(c.dataset.pm)});const al=v==='none'?[]:ACT_PRE[v]||[];document.querySelectorAll('#modal [data-ac]').forEach(c=>{c.checked=al.includes(c.dataset.ac)});return true}
   if(a==='accSaveUser'){const nm=($('#us-name').value||'').replace(/\s+/g,' ').trim(),jb=($('#us-job').value||'').replace(/\s+/g,' ').trim();
     if(!nameOk(nm)){toast(t('profBadName'));return true}if(!jobOk(jb)){toast(t('profBadJob'));return true}
-    const perm={};document.querySelectorAll('#modal [data-pm]').forEach(c=>{perm[c.dataset.pm]=c.checked});const roles={};document.querySelectorAll('#modal [data-rl]').forEach(c=>{if(c.checked)roles[c.dataset.rl]=true});
+    const perm={};document.querySelectorAll('#modal [data-pm]').forEach(c=>{perm[c.dataset.pm]=c.checked});const acts={};document.querySelectorAll('#modal [data-ac]').forEach(c=>{acts[c.dataset.ac]=c.checked});const roles={};document.querySelectorAll('#modal [data-rl]').forEach(c=>{if(c.checked)roles[c.dataset.rl]=true});
     const old=(state.users||[]).find(x=>x.nk===el.dataset.id);const nk=nkOf(nm);
     const base=old?JSON.parse(JSON.stringify(old)):{devs:[],created:Date.now()};
     if(!old){const r=(state.reqs||[]).find(x=>x.nk===el.dataset.id);if(r){base.devs=[r.dev];base.toks=r.th?[r.th]:[]}}
     if(old&&old.nk!==nk){const o2=JSON.parse(JSON.stringify(old));o2.status='removed';o2.devs=[];usPut(o2)}
-    const u=Object.assign(base,{nk:nk,name:nm,job:jb,status:$('#us-st').value,perm:perm,roles:roles});usPut(u);closeModal();toast(AX('✅ اتحفظت الصلاحيات','✅ Saved'));render();return true}
+    const u=Object.assign(base,{nk:nk,name:nm,job:jb,status:$('#us-st').value,perm:perm,acts:acts,roles:roles});usPut(u);closeModal();toast(AX('✅ اتحفظت الصلاحيات','✅ Saved'));render();return true}
   return false}
 
 /* ===================== customer service & line tracking (v2.8) ===================== */
@@ -3569,12 +3601,14 @@ function render(){wmSet();
   m.innerHTML=ui.tab==='home'?viewHome():ui.tab==='cs'?viewCs():ui.tab==='line'?viewLine():ui.tab==='deliv'?viewDeliv():ui.tab==='cust'?viewCust():ui.tab==='reports'?viewReports():ui.tab==='alerts'?viewAlerts():ui.tab==='tasks'?viewTasks():ui.tab==='new'?viewNew():ui.tab==='progress'?viewProg():ui.tab==='docs'?`<div class="toolbar"><h2>📄 ${AX('مستندات','Documents')}</h2></div>`+viewDocs():ui.tab==='done'?viewDone():ui.tab==='stock'?viewStock():ui.tab==='guide'?viewGuide():viewSettings();
 }
 const delRem=s=>s.items.reduce((a,it)=>a+Math.max(0,(+it.qty||0)-total(it.deliv)),0);
+function lockBanner(){if(isDevOn())return '';const a=accState();if(a.m!=='ok')return '';const n=['cs','new','progress','line','deliv','done','cust','stock','reports','alerts'].filter(canTab).length;if(n>0)return '';
+  return `<div class="card" style="text-align:center;margin:0 0 12px"><b>${a.pending?'⏳ '+AX('طلبك قيد المراجعة من المطورين','Your request is being reviewed by the developers'):'🔒 '+AX('لسه مفيش قوائم مفتوحة لحسابك','No menus are open for your account yet')}</b><div class="muted" style="margin-top:4px">${AX('القوائم هتتفتح أول ما المطور يحدد صلاحياتك. تقدر تضغط على أي قائمة وتبعت له طلب.','Menus open as soon as a developer sets your access. Tap any menu to send a request.')}</div></div>`}
 function viewHome(){
   const cnt=x=>state.shipments.filter(y=>y.status===x).length;
   const pend=state.shipments.filter(x=>shipVisible(x)).length;const an=alertsData().n;
   const tl=[['cs','💬',AX('خدمة العملاء','Customer service'),qts().filter(q=>(q.status||'open')==='open').length],['new','📥',t('tabNew'),cnt('new')],['progress','🏭',t('tabProg'),cnt('progress')],['line','🛠',AX('متابعة خط الانتاج','Line tracking'),cnt('progress')],['deliv','🚚',t('tabDeliv'),pend],['done','✅',t('tabDone'),cnt('done')],['cust','👥',t('tabCust'),customers().length],['stock','🏬',t('tabStock'),skRows().length],['reports','📊',t('tabRep'),''],['alerts','🔔',t('tabAlerts'),an]];
   const te=dayEntries().filter(e=>e.day===todayISO());const pcs=te.reduce((a,e)=>a+(e.n||0),0);
-  return `<div class="home"><div class="psrch"><div class="pbox"><span>🔍</span><input id="ps-q" type="search" autocomplete="off" placeholder="${t('prodSearch')}" value="${esc(ui.psq||'')}"><button class="btn sm" data-act="scanSearch" title="${t('scan')}" style="flex:none">📷</button></div><div class="psres" id="ps-res"></div></div>${canTab('tasks')?tkHomeTabs():''}${updBanner()}<div class="tiles">${tl.map(x=>{const ok=canTab(x[0]);return `<button class="tile ${x[0]}${ok?'':' locked'}" data-act="tab" data-v="${x[0]}"${ok?'':' aria-disabled="true"'}><span class="ti">${x[1]}</span><b>${x[2]}</b><span class="tn">${ok?x[3]:'🔒'}</span></button>`}).join('')}</div>
+  return `<div class="home"><div class="psrch"><div class="pbox"><span>🔍</span><input id="ps-q" type="search" autocomplete="off" placeholder="${t('prodSearch')}" value="${esc(ui.psq||'')}"><button class="btn sm" data-act="scanSearch" title="${t('scan')}" style="flex:none">📷</button></div><div class="psres" id="ps-res"></div></div>${canTab('tasks')?tkHomeTabs():''}${updBanner()}${lockBanner()}<div class="tiles">${tl.map(x=>{const ok=canTab(x[0]);return `<button class="tile ${x[0]}${ok?'':' locked'}" data-act="tab" data-v="${x[0]}"${ok?'':' aria-disabled="true"'}><span class="ti">${x[1]}</span><b>${x[2]}</b><span class="tn">${ok?x[3]:'🔒'}</span></button>`}).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:18px">${canTab('alerts')?`<button class="btn ${an?'bad':''}" data-act="tab" data-v="alerts">🔔 ${t('tabAlerts')}${an?' ('+an+')':''}</button>`:''}${canSub('plan')?`<button class="btn" data-act="goPlan">📋 ${t('plan')}</button>`:''}${canTab('docs')?`<button class="btn" data-act="tab" data-v="docs">📄 ${AX('مستندات','Documents')}</button>`:''}<button class="btn" data-act="todayLog">📅 ${t('todayAct')}: ${te.length} ${t('moves')}${pcs?' · '+pcs+' '+t('piece'):''}</button></div></div>`;
 }
 function progBar(s){const p=prog(s);return `<div class="pbar"><i style="width:${p.pct}%"></i></div><div class="muted">${t('sumOut')}: ${p.out} / ${p.req} (${p.pct}%)</div>`}
@@ -5207,11 +5241,12 @@ function logBody(){
 }
 function detailModal(s){
   const c=s.customer,p=prog(s);
-  const info=[[t('code'),s.code],[t('shipTitle'),s.title],[t('status'),stL(s.status)],[t('cName'),c.name],[t('cPhone'),c.phone],[t('cPo'),c.po],[t('cGov'),govName(c.gov)],[t('cCenter'),c.center],[t('cAddr'),c.addr],[t('workType'),wtL(s.workType)],[t('dueDate'),s.dueDate?fmtDay(s.dueDate):''],[t('createdAt'),fmtDate(s.createdAt)],[t('createdBy'),s.createdBy],[t('startedAt'),fmtDate(s.startedAt)],[t('doneAt'),fmtDate(s.doneAt)],[t('notes'),richText(s.notes)]];
+  const info=[[t('code'),s.code],[t('shipTitle'),s.title],[t('status'),stL(s.status)],[t('cName'),c.name],[t('cPhone'),c.phone],[t('cPo'),c.po],[t('cGov'),govName(c.gov)],[t('cCenter'),c.center],[t('cAddr'),c.addr],[t('workType'),wtL(s.workType)],[t('dueDate'),s.dueDate?fmtDay(s.dueDate):''],[t('createdAt'),fmtDate(s.createdAt)],[t('createdBy'),s.createdBy],[t('startedAt'),fmtDate(s.startedAt)],[t('doneAt'),fmtDate(s.doneAt)]];
   let rows='';
   s.items.forEach(it=>itemParts(it).forEach(pp=>{const tt=total(it.parts[pp]);rows+=`<tr><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${partL(pp)}</td><td>${mkReq(it,pp)}</td><td>${(it.parts[pp]||[]).map(v=>+v||0).join(' + ')||'—'}</td><td>${tt}</td><td>${mkReq(it,pp)-tt}</td></tr>`}));
   openModal(`<div class="mbox wide"><div class="mh"><h2>${t('details')}</h2><button class="btn sm" data-act="closeModal">✕</button></div>
   <div class="fg">${info.map(x=>`<div class="fld"><label>${x[0]}</label><div>${esc(x[1])||'—'}</div></div>`).join('')}</div>
+  ${specShow(s.specs)}${nrm(richText(s.notes))?`<div class="snotes"><div class="snh">📝 ${t('notes')}</div><div class="rich sn-body${isHtmlStr(s.notes)?'':' pre'}">${richHtml(s.notes)}</div></div>`:''}
   ${s.status!=='new'?`<div class="muted" style="margin:6px 0">${t('sumReq')}: ${p.req} · ${t('sumOut')}: ${p.out} · ${t('sumRem')}: ${p.rem}</div>`:''}
   <div class="tw"><table><thead><tr><th>${t('iCode')}</th><th class="l">${t('iName')}</th><th>${t('part')}</th><th>${t('req')}</th><th>${t('cyclesHist')}</th><th>${t('total')}</th><th>${t('remain')}</th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="docs" data-id="${s.id}">📎 ${t('docs')}</button>${s.status!=='new'?`<button class="btn pri" data-act="gotoSheet" data-id="${s.id}">${t('open')}</button><button class="btn" data-act="csvSheet" data-id="${s.id}">⬇ ${t('exportCsv')}</button>`:''}<button class="btn" data-act="closeModal">${t('close')}</button></div></div>`);
@@ -5306,7 +5341,7 @@ const GUIDE=[
  {k:'warn',x:['لازم المطور يحدد من قاعدة المستخدمين مين مشرف كل مرحلة، وإلا محدش غيره هيقدر يسجل.','The developer must assign each stage supervisor in the users database; otherwise only developers can record.']}]},
 {id:'access',ic:'🛡',t:['الحسابات والصلاحيات والحماية','Accounts, permissions & protection'],b:[
  {k:'p',x:['كل مستخدم جديد بيدخل اسمه ومسماه الوظيفي (مش بيتغيروا بعد كده إلا من المطورين)، وطلبه بيروح للمطور اللي بيوافق ويحدد القوائم المسموحة ودور المستخدم في مراحل العروض والإنتاج.','Each new user enters name and job title (changeable only by developers afterwards); the request goes to the developer who approves and sets allowed menus and the user role in quote and production stages.']},
- {k:'ul',x:[['القوائم العشر بتظهر للكل، والممنوعة بتبان باهتة ومقفولة ولو ضغطت عليها هتظهر رسالة «برجاء تقديم طلب للمطورين للسماح بدخولك القائمة».','All 10 menus are visible; the ones not allowed look dimmed and locked, and tapping one shows a message asking you to request access from the developers.'],['المطور بيكتب كود المطورين في الإعدادات فيتبعت طلب للجهاز الرئيسي (أول جهاز يدخل الكود). الجهاز الرئيسي بيوافق أو يرفض ويقدر يسحب الصلاحية أو ينقل الرئاسة. نفس النسخة للجميع والتحديث من جوه البرنامج.','A developer enters the developer code in Settings, which sends a request to the main device (the first device that entered the code). The main device approves or rejects, can revoke access or hand over the main role. Same app for everyone, updated from inside the app.'],['كل جهاز له مفتاح سري خاص بيه بيتبعت مع أي تعديل، والسيرفر بيتحقق منه.','Each device has its own secret key sent with every change, and the server verifies it.'],['لما المطور يفعّل «الحماية القوية»، السيرفر نفسه بيرفض أي تعديل من جهاز مش معتمد أو من مستخدم مالوش صلاحية القائمة أو المرحلة، وبيرجّع التعديل المرفوض تلقائيًا مع رسالة.','When the developer turns on "Server protection", the server itself rejects changes from unapproved devices or users without the menu/stage permission, and automatically reverts the rejected change with a message.']]},
+ {k:'ul',x:[['القوائم العشر بتظهر للكل، والممنوعة بتبان باهتة ومقفولة ولو ضغطت عليها هتظهر رسالة «برجاء تقديم طلب للمطورين للسماح بدخولك القائمة».','All 10 menus are visible; the ones not allowed look dimmed and locked, and tapping one shows a message asking you to request access from the developers.'],['المستخدم الجديد بيدخل والقوائم كلها مقفولة لحد ما المطور يحدد صلاحياته، وجوه كل قائمة مسموحة بيتحكم بس في الأزرار والخانات اللي المطور سمح بيها (إضافة / تعديل / حذف / بدء / إنهاء / تسليم / تصدير).','A new user enters with every menu locked until a developer sets the access, and inside an allowed menu can only use the buttons and fields the developer allowed (add / edit / delete / start / finish / deliver / export).'],['المطور بيكتب كود المطورين في الإعدادات فيتبعت طلب للجهاز الرئيسي (أول جهاز يدخل الكود). الجهاز الرئيسي بيوافق أو يرفض ويقدر يسحب الصلاحية أو ينقل الرئاسة. نفس النسخة للجميع والتحديث من جوه البرنامج.','A developer enters the developer code in Settings, which sends a request to the main device (the first device that entered the code). The main device approves or rejects, can revoke access or hand over the main role. Same app for everyone, updated from inside the app.'],['كل جهاز له مفتاح سري خاص بيه بيتبعت مع أي تعديل، والسيرفر بيتحقق منه.','Each device has its own secret key sent with every change, and the server verifies it.'],['لما المطور يفعّل «الحماية القوية»، السيرفر نفسه بيرفض أي تعديل من جهاز مش معتمد أو من مستخدم مالوش صلاحية القائمة أو المرحلة، وبيرجّع التعديل المرفوض تلقائيًا مع رسالة.','When the developer turns on "Server protection", the server itself rejects changes from unapproved devices or users without the menu/stage permission, and automatically reverts the rejected change with a message.']]},
  {k:'warn',x:['الحماية دي للكتابة (التعديل). قراءة البيانات لسه متاحة لأي حد معاه نسخة التطبيق لأن الدخول المشترك للمصنع مدمج فيه.','This protects writing. Reading data is still possible for anyone holding the app, because the shared factory login is built into it.']}]}
 ];
 const _gt=a=>lang()==='ar'?a[0]:a[1];
@@ -5492,7 +5527,7 @@ document.addEventListener('click',async e=>{
   const s=id?getShip(id):null;
   if(a==='closeModal'){if(e.target.closest('.mbox')&&!el.closest('[data-act=closeModal]'))return;closeModal();return}
   audClick(a,el,s);
-  if(!accAct(a,v))return;
+  if(!accAct(a,v,el))return;
   if(a.slice(0,3)==='acc'&&await accHandle(a,el))return;
   if(tkHandle(a,el))return;
   if(a.slice(0,3)==='doc'&&dcHandle(a,el))return;

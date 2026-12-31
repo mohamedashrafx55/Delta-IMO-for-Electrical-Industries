@@ -1,6 +1,11 @@
-## Delta Imo v2.10.2
+## v2.11.0
 
-- **مواصفات التصنيع بقت قوائم اختيار بقيم المصنع** في الشحنة الجديدة وعرض السعر: سُمك الصاج (0.8 - 1 - 1.25 - 1.5 - 2 - 3)، نوع الصاج (أسود - مجلفن)، نوع اللحام (الليزر - C2 - البناطة - كهرباء)، البودرة (7035 جلدي - 7035 نصف جلدي - 7047 - 9001 - 9010 - 9013)، اللوجو (دلتا إيمو - هيمك - روشان - باور تك - إعمار). في خيار «أخرى» للكتابة الحرة.
+- الملاحظات في تفاصيل الشحنة بقت تحت بيانات الشحنة وفوق جدول الأصناف بعرض كامل، وبتكبر لوحدها مع النص (وبتحترم الترقيم والتنقيط). صندوق الكتابة كمان بيكبر وانت بتكتب.
+- أي مستخدم جديد بيدخل البرنامج والـ10 قوائم كلها مقفولة لحد ما صلاحياته تتحدد.
+- صلاحيات تفصيلية جوه القوائم (إضافة / تعديل / حذف / بدء / إنهاء / تسليم / طباعة ...): المستخدم يتحكم بس في الجزء المسموح له. بتتحدد من شاشة تعديل المستخدم ومعاها اختيارات جاهزة.
+- ملاحظة: صلاحيات الأزرار الداخلية مطبّقة على مستوى البرنامج (مش السيرفر) حاليا.
 
----
-Delta Imo v2.10.2: manufacturing specs are now pick lists with the factory values plus an "Other" option.
+## v2.11.0 (English)
+- Shipment notes now sit full-width between the shipment data and the items table, auto-growing with text (lists respected); the editor grows as you type.
+- New users enter with all 10 menus locked until permissions are set.
+- Per-menu action permissions (add/edit/delete/start/finish/deliver/print…), set in the user editor with presets. Enforced client-side for now.
