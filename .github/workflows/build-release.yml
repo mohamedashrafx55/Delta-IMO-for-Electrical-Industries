@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: [user, dev]
+        flavor: [user]
     env:
       APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
@@ -61,12 +61,6 @@ jobs:
         run: |
           test -n "$FACTORY_PW" || { echo "FACTORY_PW secret is missing"; exit 1; }
           sed -i "s|__FAC_PW__|$FACTORY_PW|" app/index.html
-      - name: Apply build flavor (dev = developer build)
-        if: matrix.flavor == 'dev'
-        shell: bash
-        run: |
-          sed -i "s/const BUILD='user'/const BUILD='dev'/" app/index.html
-          grep -c "const BUILD='dev'" app/index.html
       - name: Set version
         run: echo "APP_VERSION=${APP_VERSION#v}" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
@@ -112,7 +106,7 @@ jobs:
         run: |
           mkdir -p out
           APK=$(find android/app/build/outputs/apk -name "*.apk" | head -1)
-          if [ "${{ matrix.flavor }}" = "dev" ]; then P="DeltaImo-DEV"; else P="DeltaImo"; fi
+          P="DeltaImo"
           cp "$APK" "out/${P}-${APP_VERSION}.apk"
           cp app/index.html "out/${P}-${APP_VERSION}.html"
           sed -i "s/const APP_VERSION='[^']*'/const APP_VERSION='${APP_VERSION}'/" "out/${P}-${APP_VERSION}.html"
@@ -126,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: [user, dev]
+        flavor: [user]
     env:
       APP_VERSION: ${{ needs.prep.outputs.version }}
     steps:
@@ -138,12 +132,6 @@ jobs:
         run: |
           test -n "$FACTORY_PW" || { echo "FACTORY_PW secret is missing"; exit 1; }
           sed -i "s|__FAC_PW__|$FACTORY_PW|" app/index.html
-      - name: Apply build flavor (dev = developer build)
-        if: matrix.flavor == 'dev'
-        shell: bash
-        run: |
-          sed -i "s/const BUILD='user'/const BUILD='dev'/" app/index.html
-          grep -c "const BUILD='dev'" app/index.html
       - name: Set version
         shell: bash
         run: echo "APP_VERSION=${APP_VERSION#v}" >> $GITHUB_ENV
@@ -159,13 +147,6 @@ jobs:
           npm install
           npm version "$APP_VERSION" --no-git-tag-version --allow-same-version
           npx electron-builder --win nsis --x64 --publish never
-      - name: Name developer installer
-        if: matrix.flavor == 'dev'
-        shell: bash
-        run: |
-          cd desktop/dist
-          for f in DeltaImo-Setup-*.exe; do mv "$f" "${f/DeltaImo-Setup/DeltaImo-DEV-Setup}"; done
-          ls
       - uses: actions/upload-artifact@v4
         with: { name: "windows-${{ matrix.flavor }}", path: "desktop/dist/DeltaImo-*Setup-*.exe" }
 
@@ -178,8 +159,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: dist, pattern: "*-user", merge-multiple: true }
-      - uses: actions/download-artifact@v4
-        with: { path: dist-dev, pattern: "*-dev", merge-multiple: true }
       - name: Set version
         run: |
           V="${APP_VERSION#v}"; echo "TAG=v$V" >> $GITHUB_ENV
@@ -190,13 +169,3 @@ jobs:
           target_commitish: ${{ github.sha }}
           body_path: RELEASE_NOTES.md
           files: dist/*
-      - name: Developer builds (private draft, visible only to repo collaborators)
-        continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.TAG }}-dev
-          name: Delta Imo DEV ${{ env.TAG }} (private)
-          draft: true
-          target_commitish: ${{ github.sha }}
-          body: "نسخة المطورين (موبايل وكمبيوتر) — خاصة، مش للنشر. تحتاج مفتاح المطورين."
-          files: dist-dev/*
