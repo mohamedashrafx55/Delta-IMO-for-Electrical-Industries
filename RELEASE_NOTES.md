@@ -1,11 +1,12 @@
-## v2.11.0
+## v2.11.1
 
-- الملاحظات في تفاصيل الشحنة بقت تحت بيانات الشحنة وفوق جدول الأصناف بعرض كامل، وبتكبر لوحدها مع النص (وبتحترم الترقيم والتنقيط). صندوق الكتابة كمان بيكبر وانت بتكتب.
-- أي مستخدم جديد بيدخل البرنامج والـ10 قوائم كلها مقفولة لحد ما صلاحياته تتحدد.
-- صلاحيات تفصيلية جوه القوائم (إضافة / تعديل / حذف / بدء / إنهاء / تسليم / طباعة ...): المستخدم يتحكم بس في الجزء المسموح له. بتتحدد من شاشة تعديل المستخدم ومعاها اختيارات جاهزة.
-- ملاحظة: صلاحيات الأزرار الداخلية مطبّقة على مستوى البرنامج (مش السيرفر) حاليا.
+- إصلاح وصول الصلاحيات للمستخدمين: جهاز المستخدم بقى يسحب الصلاحيات من السيرفر تلقائيا (كل شوية، وعند فتح البرنامج، وعند رجوع الاتصال) فلو تحديث اتفوّت في المزامنة مايفضلش عالق.
+- لما صلاحياتك تتغيّر بيظهر تنبيه والقوائم بتتحدّث فورا حتى لو بتكتب في خانة.
+- زر «تحديث صلاحياتي» في رسالة القائمة المقفولة وفي أعلى الرئيسية.
+- لو الجهاز مش مربوط بحساب المستخدم بيظهر رقم الجهاز للمطور، والمطور بيشوف تحذير على أي مستخدم بدون جهاز مربوط، وتنبيه لو حفظ الصلاحيات ماوصلش للسيرفر.
+- إصلاح تكرار إعادة الرسم، وتفضيل سجل المستخدم المفعّل لو الجهاز مربوط بسجلين.
 
-## v2.11.0 (English)
-- Shipment notes now sit full-width between the shipment data and the items table, auto-growing with text (lists respected); the editor grows as you type.
-- New users enter with all 10 menus locked until permissions are set.
-- Per-menu action permissions (add/edit/delete/start/finish/deliver/print…), set in the user editor with presets. Enforced client-side for now.
+## v2.11.1 (English)
+- Fixed permissions not reaching users: devices now pull user access from the server automatically (periodically, on launch, when back online).
+- Immediate refresh + notice when your access changes, even while typing; "Refresh my access" button.
+- Unlinked devices show their ID; developers get warnings for users without a linked device and for saves that did not reach the server.

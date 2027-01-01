@@ -1106,7 +1106,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='2.11.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.11.1',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1633,6 +1633,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.11.1',d:'2027-01-01',ar:['🔑 إصلاح وصول الصلاحيات للمستخدمين: لو تحديث صلاحيات اتفوّت في المزامنة، جهاز المستخدم بقى يسحب الصلاحيات من السيرفر تلقائيًا كل شوية وعند فتح البرنامج والرجوع للاتصال.','🔓 لما صلاحياتك تتغيّر بيظهر تنبيه والقوائم بتتحدّث فورًا، حتى لو كنت بتكتب في خانة.','🔄 زر «تحديث صلاحياتي» في رسالة القائمة المقفولة وفي أعلى الصفحة الرئيسية.','🧭 لو جهاز المستخدم مش مربوط بحسابه بيظهر رقم الجهاز علشان المطور يربطه، والمطور بيشوف تحذير على أي مستخدم بدون جهاز مربوط، وتنبيه لو حفظ الصلاحيات ماوصلش للسيرفر.'],en:['🔑 Fixed permissions not reaching users: a user device now pulls access from the server automatically every so often, on launch and when back online, so a missed update can no longer stick.','🔓 When your access changes you get a notice and the menus refresh immediately, even while typing.','🔄 "Refresh my access" button in the locked-menu message and on the home page.','🧭 An unlinked device shows its ID for the developer; developers see a warning for users without a linked device and a notice if a permission save did not reach the server.']},
 {v:'2.11.0',d:'2026-12-31',ar:['📝 تفاصيل الشحنة: الملاحظات بقت تحت البيانات وفوق الجدول بعرض كامل، والترقيم والتنقيط بيظهروا صح. وصندوق كتابة الملاحظات بيكبر لوحده مع النص.','🔒 المستخدم الجديد بيدخل البرنامج والـ10 قوائم مقفولة لحد ما المطور يحدد صلاحياته.','🎛 صلاحيات التحكم جوه كل قائمة: المطور بيحدد لكل مستخدم يقدر يضيف / يعدل / يحذف / يبدأ / ينهي / يسلّم / يصدّر إيه، والأزرار والخانات غير المسموحة بتختفي أو بتتقفل.'],en:['📝 Shipment details: notes now sit below the data and above the table at full width with proper numbering/bullets, and the notes editor grows with the text.','🔒 A new user enters the app with all 10 menus locked until a developer sets the access.','🎛 Per-menu action permissions: developers choose per user what they can add / edit / delete / start / finish / deliver / export; disallowed buttons and fields are hidden or locked.']},
 {v:'2.10.2',d:'2026-12-31',ar:['📋 مواصفات التصنيع بقت قوائم اختيار بقيم المصنع: سُمك الصاج (0.8 - 1 - 1.25 - 1.5 - 2 - 3)، نوع الصاج (أسود - مجلفن)، نوع اللحام (الليزر - C2 - البناطة - كهرباء)، البودرة (7035 جلدي - 7035 نصف جلدي - 7047 - 9001 - 9010 - 9013)، اللوجو (دلتا إيمو - هيمك - روشان - باور تك - إعمار)، مع خيار «أخرى» للكتابة الحرة. نفس القوائم في الشحنة الجديدة وعرض السعر.'],en:['📋 Manufacturing specs are now pick lists with the factory values (thickness, sheet type, welding, powder, logo) plus an "Other" option for free text, in both new shipments and quotes.']},
 {v:'2.10.1',d:'2026-12-31',ar:['📨 زرار «إرسال طلب للمطورين» جوه رسالة القائمة المقفولة: الطلب بيوصل للمطور في الإعدادات (طلبات فتح القوائم) وبيظهر عداد على أيقونة الإعدادات، وبضغطة سماح القائمة بتتفتح للمستخدم.'],en:['📨 A "Send request to developers" button inside the locked-menu message: developers see it in Settings (Menu access requests) with a counter on the settings icon, and one tap on Allow opens the menu for that user.']},
@@ -3148,7 +3149,9 @@ const nkOf=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const myNk=()=>nkOf(state.settings.username);
 const isDevOn=()=>state.settings.devOk===true;
 const profLocked=()=>!isDevOn()&&!!state.settings.profLocked;
-function accFind(){const us=state.users||[];return us.find(u=>(u.devs||[]).includes(DEV))||us.find(u=>u.nk===myNk()&&u.status!=='approved'&&u.status!=='removed')||null}
+function accFind(){const us=state.users||[];const mine=us.filter(u=>(u.devs||[]).includes(DEV)&&u.status!=='removed');return mine.find(u=>u.status==='approved')||mine[0]||us.find(u=>u.nk===myNk()&&u.status!=='approved'&&u.status!=='removed')||null}
+function permSig(){try{const a=accState();return a.m==='dev'?'dev':JSON.stringify([a.m,a.perm||0,a.acts||0,!!a.pending])}catch(e){return ''}}
+function accLinked(){return isDevOn()||!!(state.users||[]).find(u=>(u.devs||[]).includes(DEV)&&u.status!=='removed')}
 function accState(){
   if(isDevOn())return{m:'dev'};
   const u=accFind();
@@ -3189,7 +3192,7 @@ function actLock(){
 function actWatch(){try{const mo=new MutationObserver(()=>{if(_alq)return;_alq=1;Promise.resolve().then(()=>{_alq=0;actLock()})});['#main','#modal'].forEach(q=>{const n=document.querySelector(q);if(n)mo.observe(n,{childList:true,subtree:true})})}catch(e){}}
 setTimeout(actWatch,0);
 function noPermMsg(k){const m=state.myReq,sent=k&&m&&(m.want||[]).some(x=>x.k===k);
-  openModal(`<div class="mbox" style="text-align:center;max-width:380px"><div style="font-size:44px">🔒</div><p style="font-size:16px;line-height:1.9;margin:8px 0 16px">${AX('برجاء تقديم طلب للمطورين للسماح بدخولك القائمة','Please submit a request to the developers to allow you to enter this menu')}</p><div class="row" style="justify-content:center">${k&&m?(sent?`<span class="tag done">✔ ${AX('طلبك وصل للمطورين','Your request reached the developers')}</span>`:`<button class="btn ok" data-act="accWant" data-v="${esc(k)}">📨 ${AX('إرسال طلب للمطورين','Send request to developers')}</button>`):''}<button class="btn pri" data-act="closeModal">${AX('حسناً','OK')}</button></div></div>`)}
+  openModal(`<div class="mbox" style="text-align:center;max-width:380px"><div style="font-size:44px">🔒</div><p style="font-size:16px;line-height:1.9;margin:8px 0 16px">${AX('برجاء تقديم طلب للمطورين للسماح بدخولك القائمة','Please submit a request to the developers to allow you to enter this menu')}</p><div class="row" style="justify-content:center">${k&&m?(sent?`<span class="tag done">✔ ${AX('طلبك وصل للمطورين','Your request reached the developers')}</span>`:`<button class="btn ok" data-act="accWant" data-v="${esc(k)}">📨 ${AX('إرسال طلب للمطورين','Send request to developers')}</button>`):''}<button class="btn" data-act="accRefresh">🔄 ${AX('تحديث صلاحياتي','Refresh my access')}</button><button class="btn pri" data-act="closeModal">${AX('حسناً','OK')}</button></div>${accLinked()?'':`<div class="muted" style="margin-top:10px;font-size:12px">${AX('جهازك لسه مش مربوط بحساب مستخدم. اطلب من المطور يوافق على طلب الجهاز رقم','This device is not linked to a user account yet. Ask a developer to approve device')} <span dir="ltr">${esc(DEV)}</span></div>`}</div>`)}
 function accAct(a,v,el){
   const deny=k=>{noPermMsg(k);return false};
   if(a==='tab'&&!canTab(v))return deny(v);if(a==='sub'&&!canSub(v))return deny(SUBP[v]||v);if(a==='goPlan'&&!canSub('plan'))return deny('plan');if(a==='newShip'&&!canTab('new'))return deny('new');const rq=actReq(a,el);if(rq&&!canAct(rq[0],rq[1])){toast(AX('🔒 مش من صلاحياتك','🔒 Not allowed for your account'));return false}return true}
@@ -3223,7 +3226,7 @@ function accGuard(){
   <div class="muted" style="line-height:1.8">${pend?AX('تم إرسال طلب دخولك للمطورين باسم','Your access request was sent to the developers as')+' <b>'+esc(state.settings.username||'')+'</b> — '+esc(state.settings.jobTitle||'')+'.<br>'+AX('هتدخل البرنامج تلقائيًا أول ما يوافقوا عليه. لازم الجهاز يكون متصل بالإنترنت.','You will enter automatically once they approve. The device must be online.'):AX('تم إيقاف دخولك من المطورين. تواصل معهم لو ده بالغلط.','The developers suspended your access. Contact them if this is a mistake.')}</div>
   ${devBox()}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" id="acc-ref">🔄 ${AX('تحديث','Refresh')}</button></div></div>`;
   w.style.cssText='position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg,#0a1d38);overflow:auto';
-  const b=$('#acc-ref');if(b)b.onclick=async()=>{b.disabled=true;try{if(typeof syPull==='function')await syPull(true)}catch(e){}try{await devSync(true)}catch(e){}b.disabled=false;render()};
+  const b=$('#acc-ref');if(b)b.onclick=async()=>{b.disabled=true;try{if(typeof syPull==='function')await syPull(true)}catch(e){}try{await usPull(true)}catch(e){}try{await devSync(true)}catch(e){}b.disabled=false;render()};
   return false}
 /* developer panel */
 const accUsers=()=>(state.users||[]).filter(u=>u.status!=='removed');
@@ -3278,7 +3281,7 @@ function accCard(){
   if(!isDevOn()){setTimeout(()=>devSync(),200);return `<div class="card" id="devcard"><h3>🛠 ${AX('صلاحيات المطورين','Developer access')}</h3><div class="muted">${AX('لو انت من المطورين اكتب الكود وابعت طلب، والجهاز الرئيسي هيوافق عليه.','If you are a developer, enter the code to send a request; the main device will approve it.')}</div>${devBox()}<div class="row" style="margin-top:8px"><button class="btn sm" data-act="accDevCheck">🔄 ${AX('تحديث الحالة','Refresh status')}</button></div></div>`}
   const P=accPending(),U=accUsers();
   const pend=P.length?P.map(x=>{const r=x.r;return `<div class="uq"><div><b>${esc(r.name)}</b> · ${esc(r.job||'')}<div class="muted" style="font-size:12px">${esc(r.plat||'')} · v${esc(r.ver||'')} · ${r.ts?fmtDate(r.ts):''} · <span dir="ltr">${esc(r.dev)}</span>${r.legacy?' · <span class="tag">'+AX('مستخدم حالي (شغال بصلاحيات افتراضية)','existing user (default access)')+'</span>':''}${x.rekey?' · <span class="tag">'+AX('جهاز محتاج اعتماد أمني (إصدار جديد)','device needs security approval (new version)')+'</span>':x.same?' · <span class="tag done">'+AX('جهاز جديد لمستخدم معروف','new device of a known user')+'</span>':''}</div></div><div class="row"><button class="btn sm ok" data-act="accApprove" data-id="${esc(r.dev)}">✔ ${x.rekey?AX('اعتماد الجهاز','Approve device'):x.same?AX('ربط الجهاز','Link device'):AX('موافقة','Approve')}</button>${x.rekey?'':`<button class="btn sm bad" data-act="accReject" data-id="${esc(r.dev)}">✖ ${AX('رفض','Reject')}</button>`}</div></div>`}).join(''):`<div class="muted">${AX('مفيش طلبات جديدة','No new requests')}</div>`;
-  const usr=U.length?U.map(u=>{const n=PERMS.filter(p=>(u.perm||{})[p[0]]!==false&&!(p[0]==='settings'&&(u.perm||{}).settings!==true)).length;return `<div class="uq"><div><b>${esc(u.name)}</b> · ${esc(u.job||'')} <span class="tag ${u.status==='approved'?'done':'bad'}">${u.status==='approved'?AX('مفعّل','Active'):AX('موقوف','Blocked')}</span><div class="muted" style="font-size:12px">${(u.devs||[]).length} ${AX('جهاز','device(s)')} · ${AX('قوائم مسموحة','allowed')}: ${n}/${PERMS.length}</div></div><button class="btn sm" data-act="accEdit" data-id="${esc(u.nk)}">✏️ ${AX('الصلاحيات','Access')}</button></div>`}).join(''):`<div class="muted">${AX('لسه مفيش مستخدمين معتمدين','No approved users yet')}</div>`;
+  const usr=U.length?U.map(u=>{const pm=Object.assign(defPerm(),u.perm||{});const n=PERMS.filter(p=>pm[p[0]]===true).length;return `<div class="uq"><div><b>${esc(u.name)}</b> · ${esc(u.job||'')} <span class="tag ${u.status==='approved'?'done':'bad'}">${u.status==='approved'?AX('مفعّل','Active'):AX('موقوف','Blocked')}</span><div class="muted" style="font-size:12px">${(u.devs||[]).length} ${AX('جهاز','device(s)')}${(u.devs||[]).length?'':' <span class="tag bad">⚠ '+AX('مفيش جهاز مربوط — مش هتظهر له أي قائمة','no linked device — nothing will show for him')+'</span>'} · ${AX('قوائم مسموحة','allowed')}: ${n}/${PERMS.length}</div></div><button class="btn sm" data-act="accEdit" data-id="${esc(u.nk)}">✏️ ${AX('الصلاحيات','Access')}</button></div>`}).join(''):`<div class="muted">${AX('لسه مفيش مستخدمين معتمدين','No approved users yet')}</div>`;
   return `<div class="card" id="usersCard"><h3>👥 ${AX('قاعدة المستخدمين والصلاحيات','Users & permissions database')} <span class="tag done">🛠 ${AX('المطورين','Developer')}</span></h3>
   <div class="muted" style="margin-bottom:8px">${AX('الاسم والمسمى الوظيفي بيتغيروا من هنا بس. المستخدم الجديد بيبعت طلب وانت بتوافق وتحدد القوائم المسموحة.','Name and job title can only be changed here. New users send a request and you approve and choose the allowed menus.')}</div>
   ${devPanel()}
@@ -3297,6 +3300,7 @@ function accEditModal(u,isNew){
   <h4 style="margin:12px 0 4px">${AX('مشرفو مراحل خط الانتاج','Production line supervisors')}</h4><div class="pmg">${LROLES.map(r=>`<label class="pmi"><input type="checkbox" data-rl="${r}" ${(u.roles||{})[r]?'checked':''}> <span>${esc(roleName(r))}</span></label>`).join('')}</div>
   <div class="muted" style="font-size:12px;margin:8px 0">${AX('الأجهزة','Devices')}: ${(u.devs||[]).map(d=>'<span dir="ltr">'+esc(d)+'</span>').join(' · ')||'—'}</div>
   <div class="row"><button class="btn pri" data-act="accSaveUser" data-id="${esc(u.nk)}" data-new="${isNew?1:''}">💾 ${AX('حفظ','Save')}</button></div></div>`)}
+function usCheck(){setTimeout(()=>{try{if(!syOn()){toast(AX('⚠ اتحفظت على جهازك بس — المزامنة مش شغالة، مش هتوصل للمستخدم لحد ما ترجع','⚠ Saved on this device only — sync is off, the user will not get it until it is back'));return}if(Object.keys(SS.queue).some(k=>k.startsWith('us|')))toast(AX('⏳ لسه بتتبعت للسيرفر…','⏳ Still sending to the server…'))}catch(e){}},2500)}
 function usPut(u){u.upd=Date.now();state.users=state.users||[];const i=state.users.findIndex(x=>x.nk===u.nk);if(i>=0)state.users[i]=u;else state.users.push(u);save()}
 async function accHandle(a,el){
   if(a==='accDevKey'){const k=($('#ac-key')||{}).value||'';const e=$('#ac-err');
@@ -3308,6 +3312,9 @@ async function accHandle(a,el){
     catch(x){if(e)e.textContent=AX('محتاج اتصال بالإنترنت والمزامنة شغالة','Needs internet and sync on')}
     return true}
   if(a==='accDevCheck'){await devSync(true);render();return true}
+  if(a==='accRefresh'){if(!syOn()){toast(AX('المزامنة مش شغالة — اتأكد من الاتصال بالإنترنت','Sync is off — check your connection'));return true}
+    const b4=permSig();toast(AX('🔄 بيتم التحديث…','🔄 Refreshing…'));let n=0;try{n=await usPull(true)}catch(e){}try{await syPull(false)}catch(e){}try{await devSync(true)}catch(e){}
+    closeModal();render();toast(n<0?AX('تعذّر الاتصال بالسيرفر — جرّب تاني','Could not reach the server — try again'):permSig()!==b4?AX('🔓 اتحدّثت صلاحياتك','🔓 Your access was updated'):AX('✔ صلاحياتك محدّثة (مفيش جديد)','✔ Up to date (nothing new)'));return true}
   if(a==='accWant'){const k=el.dataset.v,m=state.myReq;if(!m||!k)return true;m.want=(m.want||[]).filter(x=>x.k!==k);m.want.push({k,ts:Date.now()});save();closeModal();toast(AX('📨 اتبعت طلبك للمطورين','📨 Request sent to the developers'));return true}
   if(!isDevOn())return false;
   if(a==='accApprove'||a==='accReject'){const r=(state.reqs||[]).find(x=>x.dev===el.dataset.id);if(!r)return true;
@@ -3318,7 +3325,7 @@ async function accHandle(a,el){
     if(u){u=JSON.parse(JSON.stringify(u));if(!u.devs.includes(r.dev))u.devs.push(r.dev);u.toks=u.toks||[];if(r.th&&!u.toks.includes(r.th))u.toks.push(r.th);usPut(u);toast(AX('✅ تم ربط الجهاز','✅ Device linked'));render();return true}
     u={nk:r.nk,name:r.name,job:r.job,status:'approved',perm:permFrom([]),acts:actsNone(),devs:[r.dev],toks:r.th?[r.th]:[],created:Date.now()};accEditModal(u,true);return true}
   if(a==='accWOk'||a==='accWNo'){const r=(state.reqs||[]).find(x=>x.dev===el.dataset.id);const u=r&&(state.users||[]).find(x=>x.nk===r.nk);if(!u)return true;const k=el.dataset.v;const n=JSON.parse(JSON.stringify(u));
-    if(a==='accWOk'){n.perm=n.perm||{};n.perm[k]=true}n.wantDone=Math.max(Date.now(),...((r.want||[]).map(w=>w.ts+1)));usPut(n);toast(a==='accWOk'?AX('✅ اتفتحت القائمة للمستخدم','✅ Menu allowed'):AX('اتسجل الرفض','Rejected'));render();return true}
+    if(a==='accWOk'){n.perm=n.perm||{};n.perm[k]=true}n.wantDone=Math.max(Date.now(),...((r.want||[]).map(w=>w.ts+1)));usPut(n);toast(a==='accWOk'?AX('✅ اتفتحت القائمة للمستخدم','✅ Menu allowed'):AX('اتسجل الرفض','Rejected'));usCheck();render();return true}
   if(a==='accDevRef'){await devSync(true);await devLoad();return true}
   if(a==='accDevOk'||a==='accDevNo'||a==='accDevRev'||a==='accDevMain'){if(!state.settings.devMain)return true;
     const act={accDevOk:'approve',accDevNo:'reject',accDevRev:'revoke',accDevMain:'main'}[a];
@@ -3341,7 +3348,7 @@ async function accHandle(a,el){
     const base=old?JSON.parse(JSON.stringify(old)):{devs:[],created:Date.now()};
     if(!old){const r=(state.reqs||[]).find(x=>x.nk===el.dataset.id);if(r){base.devs=[r.dev];base.toks=r.th?[r.th]:[]}}
     if(old&&old.nk!==nk){const o2=JSON.parse(JSON.stringify(old));o2.status='removed';o2.devs=[];usPut(o2)}
-    const u=Object.assign(base,{nk:nk,name:nm,job:jb,status:$('#us-st').value,perm:perm,acts:acts,roles:roles});usPut(u);closeModal();toast(AX('✅ اتحفظت الصلاحيات','✅ Saved'));render();return true}
+    const u=Object.assign(base,{nk:nk,name:nm,job:jb,status:$('#us-st').value,perm:perm,acts:acts,roles:roles});usPut(u);closeModal();toast(AX('✅ اتحفظت الصلاحيات','✅ Saved'));usCheck();render();return true}
   return false}
 
 /* ===================== customer service & line tracking (v2.8) ===================== */
@@ -3602,7 +3609,7 @@ function render(){wmSet();
 }
 const delRem=s=>s.items.reduce((a,it)=>a+Math.max(0,(+it.qty||0)-total(it.deliv)),0);
 function lockBanner(){if(isDevOn())return '';const a=accState();if(a.m!=='ok')return '';const n=['cs','new','progress','line','deliv','done','cust','stock','reports','alerts'].filter(canTab).length;if(n>0)return '';
-  return `<div class="card" style="text-align:center;margin:0 0 12px"><b>${a.pending?'⏳ '+AX('طلبك قيد المراجعة من المطورين','Your request is being reviewed by the developers'):'🔒 '+AX('لسه مفيش قوائم مفتوحة لحسابك','No menus are open for your account yet')}</b><div class="muted" style="margin-top:4px">${AX('القوائم هتتفتح أول ما المطور يحدد صلاحياتك. تقدر تضغط على أي قائمة وتبعت له طلب.','Menus open as soon as a developer sets your access. Tap any menu to send a request.')}</div></div>`}
+  return `<div class="card" style="text-align:center;margin:0 0 12px"><b>${a.pending?'⏳ '+AX('طلبك قيد المراجعة من المطورين','Your request is being reviewed by the developers'):'🔒 '+AX('لسه مفيش قوائم مفتوحة لحسابك','No menus are open for your account yet')}</b><div class="muted" style="margin-top:4px">${AX('القوائم هتتفتح أول ما المطور يحدد صلاحياتك. تقدر تضغط على أي قائمة وتبعت له طلب.','Menus open as soon as a developer sets your access. Tap any menu to send a request.')}</div>${accLinked()?'':`<div class="muted" style="margin-top:4px;font-size:12px">${AX('رقم جهازك (للمطور)','Your device ID (for the developer)')}: <span dir="ltr">${esc(DEV)}</span></div>`}<div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-act="accRefresh">🔄 ${AX('تحديث صلاحياتي','Refresh my access')}</button></div></div>`}
 function viewHome(){
   const cnt=x=>state.shipments.filter(y=>y.status===x).length;
   const pend=state.shipments.filter(x=>shipVisible(x)).length;const an=alertsData().n;
@@ -4519,7 +4526,7 @@ function syApply(rec){
     case 'mv':state.moves=state.moves||[];up(state.moves,x=>x.id);break;case 'ev':state.events=state.events||[];up(state.events,x=>x.id);break;case 'tk':state.tasks=state.tasks||[];if(!del&&!(d&&String(d.by||'')===me()))return false;up(state.tasks,x=>x.id);try{tkSchedNative()}catch(e){}break;
     case 'dc':state.docs=state.docs||[];up(state.docs,x=>x.id);break;
     case 'qt':state.quotes=state.quotes||[];up(state.quotes,x=>x.id);break;
-    case 'us':state.users=state.users||[];up(state.users,x=>x.nk);try{accSync()}catch(e){}break;
+    case 'us':{state.users=state.users||[];const b4=permSig();up(state.users,x=>x.nk);try{accSync()}catch(e){}if(!isDevOn()&&permSig()!==b4){_rfN=20;setTimeout(()=>{try{toast(AX('🔓 اتحدّثت صلاحياتك','🔓 Your access was updated'))}catch(e){}},500)}break}
     case 'rq':state.reqs=state.reqs||[];up(state.reqs,x=>x.dev);break;
     case 'cm':state.custMeta=state.custMeta||{};if(del)delete state.custMeta[rec.id];else state.custMeta[rec.id]=d;break;
     case 'au':audIn(d);return 'au';
@@ -4527,13 +4534,20 @@ function syApply(rec){
   const cur=syDocs().get(key);SS.hashes[key]=cur?h53(JSON.stringify(cur)):'x';return true}
 function syApplyMany(list){let n=0;let au=0;list.forEach(r=>{if(r.updated_by===DEV&&!SY.full)return;const x=syApply(r);if(x==='au')au++;else if(x)n++});if(au)audRefresh();if(n){save0();saveSS();syRender()}return n}
 function save0(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-let _rfT=null,_rfN=0;function syRender(){clearTimeout(_rfT);_rfT=setTimeout(()=>{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&_rfN<20){_rfN++;syRender();_rfT=setTimeout(syRender,400);return}_rfN=0;if(ui.authed)try{render()}catch(e){}},40)}
+let _rfT=null,_rfN=0;function _syDo(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&_rfN<20){_rfN++;_rfT=setTimeout(_syDo,400);return}_rfN=0;if(ui.authed)try{render()}catch(e){}}
+function syRender(){clearTimeout(_rfT);_rfT=setTimeout(_syDo,40)}
 async function syPull(full){
   if(!syOn())return 0;await syTok();let cursor=full?0:(SS.cursor||0),total=0,more=true;SY.full=!!full;
   while(more){const r=await syFetch('/rest/v1/deltaimo_docs?select=kind,id,data,deleted,updated_at,updated_by,srv&srv=gt.'+cursor+'&order=srv.asc&limit=1000');
     if(!r.ok)throw new Error('pull '+r.status);const rows=await r.json();rows.forEach(x=>{if(x.srv>cursor)cursor=x.srv});
     if(SS.linked||SY.linking)total+=syApplyMany(rows);else if(SY.linking)SY.remote=(SY.remote||[]).concat(rows);more=rows.length>=1000}
   SY.full=false;if(cursor>(SS.cursor||0))SS.cursor=cursor;saveSS();SY.last=Date.now();return total}
+let _upT=0;
+async function usPull(force){if(!syOn())return -1;if(!force&&Date.now()-_upT<20000)return 0;_upT=Date.now();
+  try{await syTok();const r=await syFetch('/rest/v1/deltaimo_docs?select=kind,id,data,deleted,updated_at,updated_by,srv&kind=eq.us');if(!r.ok)return -1;const rows=await r.json();
+    const before=JSON.stringify(state.users||[]);rows.forEach(x=>{try{syApply(x)}catch(e){}});
+    const ch=JSON.stringify(state.users||[])!==before;if(ch){save0();saveSS();syRender()}return ch?1:0}catch(e){return -1}}
+setInterval(()=>{try{if(!document.hidden&&syOn())usPull()}catch(e){}},25000);
 let _ref=1;function syWsSend(o){try{if(SY.ws&&SY.ws.readyState===1)SY.ws.send(JSON.stringify(o))}catch(e){}}
 function syConnect(){
   if(!syOn())return;if(SY.ws&&(SY.ws.readyState===0||SY.ws.readyState===1))return;SY.st='connecting';syUi();
@@ -4543,7 +4557,7 @@ function syConnect(){
     syWsSend({topic:'realtime:deltaimo',event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'deltaimo_docs'}],private:false},access_token:SA&&SA.access},ref:'1',join_ref:'1'});
     clearInterval(SY.hb);SY.hb=setInterval(()=>syWsSend({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++_ref)}),25000)};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
-    if(m.event==='phx_reply'&&m.topic==='realtime:deltaimo'){if(m.payload&&m.payload.status==='ok'){SY.st='online';SY.rtN=0;SY.err='';syUi();syPull(false).then(()=>{syKick();syFlush()}).catch(()=>{});devSync(true)}else{SY.err=JSON.stringify(m.payload&&m.payload.response||'');SY.st='offline';syUi()}return}
+    if(m.event==='phx_reply'&&m.topic==='realtime:deltaimo'){if(m.payload&&m.payload.status==='ok'){SY.st='online';SY.rtN=0;SY.err='';syUi();syPull(false).then(()=>{syKick();syFlush()}).catch(()=>{});usPull(true);devSync(true)}else{SY.err=JSON.stringify(m.payload&&m.payload.response||'');SY.st='offline';syUi()}return}
     if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data;if(d&&d.record&&d.record.kind&&(d.type==='INSERT'||d.type==='UPDATE')){const r=d.record;if(r.srv>(SS.cursor||0))SS.cursor=r.srv;if(r.updated_by!==DEV)syApplyMany([r]);SY.last=Date.now();syUi()}return}
     if(m.event==='system'&&m.payload&&m.payload.status==='error'){SY.err=m.payload.message||'';}
     if(m.event==='phx_close'||m.event==='phx_error'){try{ws.close()}catch(e){}}};
@@ -4592,8 +4606,8 @@ function syCard(){const c=syCfg();const on=syOn();
 async function syAdminInfo(){try{const r=await syFetch('/rest/v1/rpc/deltaimo_invite',{method:'POST',body:{renew:false}});if(r.ok){const e=$('#sy-inv');if(e)e.value=await r.json()}
   const m=await syFetch('/rest/v1/rpc/deltaimo_members_list',{method:'POST',body:{}});if(m.ok){const l=await m.json();const e=$('#sy-mem');if(e)e.innerHTML=t('syMembers')+': '+l.map(x=>esc(x.email||'')+' ('+x.role+')').join(' · ')}}catch(e){}}
 setInterval(()=>{if(syOn()){if(!SY.ws)syConnect();syTok().catch(()=>{});if(SS.linked&&Object.keys(SS.queue).length)syFlush()}},20000);
-window.addEventListener('online',()=>{if(syOn()){syConnect();syFlush();syPull(false).catch(()=>{})}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syOn()){if(!SY.ws)syConnect();else syPull(false).catch(()=>{});syFlush();devSync()}});
+window.addEventListener('online',()=>{if(syOn()){syConnect();syFlush();syPull(false).catch(()=>{});usPull(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syOn()){if(!SY.ws)syConnect();else syPull(false).catch(()=>{});syFlush();devSync();usPull(true)}});
 setTimeout(()=>{if(syOn()){syConnect()}},1500);
 /* ---- automatic sync with the shared factory login (no account needed) ---- */
 const FAC_EMAIL='factory@deltaimo.app',FAC_PW='__FAC_PW__';
