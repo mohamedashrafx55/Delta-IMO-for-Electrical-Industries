@@ -428,6 +428,7 @@ html[data-anim=full] .ctxm{animation:fadeIn .1s ease}
 html.dc-open,html.dc-open body{overflow:hidden}
 .dcroot{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--text);display:flex;flex-direction:column;--xbg:var(--card)}
 .dcbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0b2a4a;color:#fff;flex-wrap:wrap}
+.dcro .xrt,.dcro .xrib,.dcro .xfbar{display:none}.dcrob{background:#ffd54a;color:#222;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}.dcro .dctitle{pointer-events:none}
 .dcbar .btn,.dcbar select{background:#fff;color:#0b2a4a;border-color:#fff}
 .dcic{font-size:20px}.dctitle{flex:1;min-width:140px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700}
 .dcst{font-size:12px;opacity:.85;min-width:70px}.dcbar select.dcexp{width:auto!important;max-width:130px;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
@@ -1106,7 +1107,7 @@ prodSearch:'Search products by name or code',prodNone:'No results',prodDims:'Siz
 const PL={body:'pBody',face:'pFace',door:'pDoor',base:'pBase'};
 
 /* ===================== state ===================== */
-const APP_VERSION='2.11.2',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
+const APP_VERSION='2.12.0',UPDATE_REPO_DEFAULT='mohamedashrafx55/Delta-IMO-for-Electrical-Industries';
 function defState(){return{v:1,settings:{username:'',lang:'ar',theme:'light',alertDays:3,imbPct:20,autoInv:true,anim:'full',updRepo:UPDATE_REPO_DEFAULT,updAuto:true,lastCheck:0,idleDays:30},updLog:[],upd:null,lastVer:'',auth:null,bio:null,counter:0,folders:[],custMeta:{},tasks:[],shipments:[],inventory:[],events:[],moves:[],catalog:DEFAULT_CATALOG.map(x=>({...x}))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{})})}}catch(e){}return defState()}
 let state=load();
@@ -1633,6 +1634,7 @@ function askC(msg,o){
 
 /* ===================== versions, updates, native bridge ===================== */
 const CHANGELOG=[
+{v:'2.12.0',d:'2027-01-02',ar:['📄 المستندات: كل مستند جديد بيبقى خاص بيك لوحدك لحد ما تشاركه.','🔗 زرار «مشاركة» على كل مستند: شاركه مع المطورين، أو كل المستخدمين، أو أشخاص محددين تختارهم بالاسم، وتحدد «عرض فقط» أو «عرض وتعديل».','👁 المستند المشترك «عرض فقط» بيتفتح للقراءة وما ينفعش يتعدّل، وفيه زرار «نسخ لملفاتي».','📂 القائمة اتقسمت: «ملفاتي» و«مشاركة معي». المستندات القديمة فضلت ظاهرة للجميع زي ما كانت.','🔒 ملحوظة: الخصوصية على مستوى البرنامج (زي المهام)، مش تشفير على السيرفر.'],en:['📄 Documents: every new document is private to you until you share it.','🔗 «Share» button per document: share with developers, all users, or specific people, as view-only or view-and-edit.','👁 View-only shared documents open read-only with a «Copy to mine» button.','📂 The list is split into «My files» and «Shared with me». Old documents stay visible to everyone as before.','🔒 Note: privacy is enforced in the app (like tasks), not by server-side encryption.']},
 {v:'2.11.2',d:'2027-01-01',ar:['🏷 الجملة تحت اللوجو بقت «للصناعات الكهربائية» لأن البرنامج للشركة كلها وكل الإدارات.','⚡ جهاز المستخدم بقى يراجع صلاحياته من السيرفر كل 10 ثواني (كشبكة أمان، والتحديث الفوري شغال زي ما هو).'],en:['🏷 The line under the logo now reads "Electrical Industries" since the app serves the whole company.','⚡ User devices now re-check their access every 10 seconds as a safety net (instant push still works as before).']},
 {v:'2.11.1',d:'2027-01-01',ar:['🔑 إصلاح وصول الصلاحيات للمستخدمين: لو تحديث صلاحيات اتفوّت في المزامنة، جهاز المستخدم بقى يسحب الصلاحيات من السيرفر تلقائيًا كل شوية وعند فتح البرنامج والرجوع للاتصال.','🔓 لما صلاحياتك تتغيّر بيظهر تنبيه والقوائم بتتحدّث فورًا، حتى لو كنت بتكتب في خانة.','🔄 زر «تحديث صلاحياتي» في رسالة القائمة المقفولة وفي أعلى الصفحة الرئيسية.','🧭 لو جهاز المستخدم مش مربوط بحسابه بيظهر رقم الجهاز علشان المطور يربطه، والمطور بيشوف تحذير على أي مستخدم بدون جهاز مربوط، وتنبيه لو حفظ الصلاحيات ماوصلش للسيرفر.'],en:['🔑 Fixed permissions not reaching users: a user device now pulls access from the server automatically every so often, on launch and when back online, so a missed update can no longer stick.','🔓 When your access changes you get a notice and the menus refresh immediately, even while typing.','🔄 "Refresh my access" button in the locked-menu message and on the home page.','🧭 An unlinked device shows its ID for the developer; developers see a warning for users without a linked device and a notice if a permission save did not reach the server.']},
 {v:'2.11.0',d:'2026-12-31',ar:['📝 تفاصيل الشحنة: الملاحظات بقت تحت البيانات وفوق الجدول بعرض كامل، والترقيم والتنقيط بيظهروا صح. وصندوق كتابة الملاحظات بيكبر لوحده مع النص.','🔒 المستخدم الجديد بيدخل البرنامج والـ10 قوائم مقفولة لحد ما المطور يحدد صلاحياته.','🎛 صلاحيات التحكم جوه كل قائمة: المطور بيحدد لكل مستخدم يقدر يضيف / يعدل / يحذف / يبدأ / ينهي / يسلّم / يصدّر إيه، والأزرار والخانات غير المسموحة بتختفي أو بتتقفل.'],en:['📝 Shipment details: notes now sit below the data and above the table at full width with proper numbering/bullets, and the notes editor grows with the text.','🔒 A new user enters the app with all 10 menus locked until a developer sets the access.','🎛 Per-menu action permissions: developers choose per user what they can add / edit / delete / start / finish / deliver / export; disallowed buttons and fields are hidden or locked.']},
@@ -3043,12 +3045,19 @@ const WSEL={
 /* ===================== المستندات: القائمة والفتح والحفظ ===================== */
 const DC={doc:null,t:null};
 function dcDocs(){state.docs=state.docs||[];return state.docs}
+const DC_PRIV=()=>({dev:0,usr:0,who:[],edit:0});
+function dcOwn(d){return d.own||nkOf(d.by)}
+function dcIsOwner(d){return !!myNk()&&dcOwn(d)===myNk()}
+function dcCanSee(d){if(!d)return false;if(!d.sh)return true;if(dcIsOwner(d))return true;const x=d.sh;if(isDevOn()?x.dev:x.usr)return true;return (x.who||[]).includes(myNk())}
+function dcCanEdit(d){if(!d)return false;if(!d.sh)return true;if(dcIsOwner(d))return true;return !!(d.sh.edit&&dcCanSee(d))}
+function dcShareTxt(d){if(!d.sh)return dt('للجميع','Everyone');const x=d.sh,a=[];if(x.dev)a.push(dt('المطورين','Developers'));if(x.usr)a.push(dt('المستخدمين','Users'));const n=(x.who||[]).length;if(n)a.push(n+' '+dt('أشخاص','people'));return a.length?a.join(' + '):dt('خاص','Private')}
+function dcUsersList(){return (state.users||[]).filter(u=>u.status==='approved'&&u.nk!==myNk())}
 function dcDirty(){
-  const d=DC.doc;if(!d)return;d.updated=Date.now();d.by=me();
+  const d=DC.doc;if(!d||DC.ro)return;d.updated=Date.now();if(d.own)d.ed=me();else d.by=me();
   const st=document.getElementById('dcst');if(st)st.textContent=dt('جارٍ الحفظ…','Saving…');
   clearTimeout(DC.t);DC.t=setTimeout(dcFlush,600);
 }
-function dcFlush(){clearTimeout(DC.t);DC.t=null;if(!DC.doc)return;try{save()}catch(e){}const st=document.getElementById('dcst');if(st)st.textContent='✓ '+dt('تم الحفظ','Saved')}
+function dcFlush(){clearTimeout(DC.t);DC.t=null;if(!DC.doc||DC.ro)return;try{save()}catch(e){}const st=document.getElementById('dcst');if(st)st.textContent='✓ '+dt('تم الحفظ','Saved')}
 const DC_TPL={
   doc:{
     blank:()=>({html:'<p><br></p>'}),
@@ -3072,22 +3081,26 @@ function dcNew(type,tpl){
   const id='dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const base=(DC_TPL[type][tpl]||DC_TPL[type].blank)();
   const n=dcDocs().filter(x=>x.type===type).length+1;
-  const d=Object.assign({id,type,title:(type==='doc'?dt('مستند ','Document '):dt('جدول ','Sheet '))+n,created:Date.now(),updated:Date.now(),by:me()},base);
+  const d=Object.assign({id,type,title:(type==='doc'?dt('مستند ','Document '):dt('جدول ','Sheet '))+n,created:Date.now(),updated:Date.now(),by:me(),own:myNk(),sh:DC_PRIV()},base);
   dcDocs().push(d);save();try{aud('doc.new',null,w=>w('أنشأ مستند ','created document ')+d.title)}catch(e){}
   dcOpen(id);
 }
 function dcOpen(id){
-  const d=dcDocs().find(x=>x.id===id);if(!d)return;DC.doc=d;
+  let d=dcDocs().find(x=>x.id===id);if(!d||!dcCanSee(d))return;DC.ro=!dcCanEdit(d);if(DC.ro)d=JSON.parse(JSON.stringify(d));DC.doc=d;
   let el=document.getElementById('dc');if(el)el.remove();
-  el=document.createElement('div');el.id='dc';el.className='dcroot';
+  el=document.createElement('div');el.id='dc';el.className='dcroot'+(DC.ro?' dcro':'');
   const ex=d.type==='sheet'?`<option value="">${dt('تصدير…','Export…')}</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option>`:`<option value="">${dt('تصدير…','Export…')}</option><option value="docx">Word (.docx)</option><option value="doc">Word (.doc)</option><option value="html">HTML</option>`;
-  el.innerHTML=`<div class="dcbar"><button class="btn sm" id="dcback" title="${dt('رجوع','Back')}">← ${dt('رجوع','Back')}</button><span class="dcic">${d.type==='sheet'?'📊':'📝'}</span><input id="dctitle" class="dctitle" value="${esc(d.title)}" maxlength="80"><span class="dcst" id="dcst"></span><button class="btn sm" id="dcprint">🖨 ${dt('طباعة','Print')}</button><select id="dcexp" class="dcexp">${ex}</select></div><div class="dcbody" id="dcbody"></div>`;
+  el.innerHTML=`<div class="dcbar"><button class="btn sm" id="dcback" title="${dt('رجوع','Back')}">← ${dt('رجوع','Back')}</button><span class="dcic">${d.type==='sheet'?'📊':'📝'}</span><input id="dctitle" class="dctitle" value="${esc(d.title)}" maxlength="80"${DC.ro?' readonly':''}>${DC.ro?`<span class="dcrob">👁 ${dt('للقراءة فقط','View only')}</span><button class="btn sm" id="dccp">⧉ ${dt('نسخ لملفاتي','Copy to mine')}</button>`:''}<span class="dcst" id="dcst"></span><button class="btn sm" id="dcprint">🖨 ${dt('طباعة','Print')}</button><select id="dcexp" class="dcexp">${ex}</select></div><div class="dcbody" id="dcbody"></div>`;
   document.body.appendChild(el);document.documentElement.classList.add('dc-open');
   el.querySelector('#dcback').onclick=dcClose;
   el.querySelector('#dctitle').oninput=e=>{d.title=e.target.value;dcDirty()};
   el.querySelector('#dcprint').onclick=()=>{if(d.type==='sheet')xPrint(true);else wPrint()};
   el.querySelector('#dcexp').onchange=e=>{const v=e.target.value;e.target.value='';dcExport(v)};
   if(d.type==='sheet')xOpen();else wOpen();
+  if(DC.ro){const B=e=>{e.stopPropagation();e.preventDefault()};['paste','cut','drop','beforeinput','dblclick','input'].forEach(ev=>el.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#dctitle,#dcexp'))return;B(e)},true));
+    el.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#dctitle,#dcexp'))return;const k=e.key;if(/^Arrow|^(Tab|Home|End|PageUp|PageDown|Escape|Shift|Control|Meta|Alt)$/.test(k)||((e.ctrlKey||e.metaKey)&&/^[cCaA]$/.test(k)))return;B(e)},true);
+    el.querySelectorAll('[contenteditable]').forEach(x=>x.setAttribute('contenteditable','false'));
+    const cp=el.querySelector('#dccp');if(cp)cp.onclick=()=>{const src=d.id;dcClose();dcDup(src,true)}}
 }
 function dcExport(v){
   const d=DC.doc;if(!v)return;const nm=(d.title||'document').replace(/[\\\/:*?"<>|]/g,'_');
@@ -3098,7 +3111,7 @@ function dcExport(v){
 }
 function dcClose(){
   if(typeof xCommit==='function'&&XS.ed)xCommit();
-  dcFlush();const el=document.getElementById('dc');if(el)el.remove();document.documentElement.classList.remove('dc-open');DC.doc=null;render();
+  if(!DC.ro)dcFlush();const el=document.getElementById('dc');if(el)el.remove();document.documentElement.classList.remove('dc-open');DC.doc=null;DC.ro=false;render();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DC.doc&&!document.querySelector('.xdlg')&&!(document.getElementById('pv')&&document.getElementById('pv').classList.contains('on'))&&!XS.ed&&document.activeElement&&document.activeElement.id!=='xin')dcClose()});
 window.addEventListener('beforeunload',()=>{if(DC.t)dcFlush()});
@@ -3107,24 +3120,47 @@ function dcPreview(html,o){
   const base=Object.assign({},PV_DEF,{scale:o.scale||'pct',pct:100,land:!!o.land,paper:o.paper||'A4',mg:o.mg!=null?o.mg:10,hdr:true,grid:true});
   state.settings.pvd=base;pvOpen('html');
 }
-function dcDup(id){const s=dcDocs().find(x=>x.id===id);if(!s)return;const c=JSON.parse(JSON.stringify(s));c.id='dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.title=s.title+' ('+dt('نسخة','copy')+')';c.created=c.updated=Date.now();c.by=me();dcDocs().push(c);save();render()}
-async function dcDel(id){const s=dcDocs().find(x=>x.id===id);if(!s)return;if(!await askC(dt('حذف "','Delete "')+s.title+dt('" نهائياً؟','" permanently?'),{ok:dt('حذف','Delete'),danger:true}))return;state.docs=dcDocs().filter(x=>x.id!==id);save();try{aud('doc.del',null,w=>w('حذف مستند ','deleted document ')+s.title)}catch(e){}render()}
+function dcDup(id,open){const s=dcDocs().find(x=>x.id===id);if(!s||!dcCanSee(s))return;const c=JSON.parse(JSON.stringify(s));c.id='dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.title=s.title+' ('+dt('نسخة','copy')+')';c.created=c.updated=Date.now();c.by=me();c.own=myNk();c.sh=DC_PRIV();delete c.ed;dcDocs().push(c);save();if(open)dcOpen(c.id);else render()}
+async function dcDel(id){const s=dcDocs().find(x=>x.id===id);if(!s)return;if(s.sh&&!dcIsOwner(s))return;if(!await askC(dt('حذف "','Delete "')+s.title+dt('" نهائياً؟','" permanently?'),{ok:dt('حذف','Delete'),danger:true}))return;state.docs=dcDocs().filter(x=>x.id!==id);save();try{aud('doc.del',null,w=>w('حذف مستند ','deleted document ')+s.title)}catch(e){}render()}
+function dcShareOpen(id){
+  const d=dcDocs().find(x=>x.id===id);if(!d||!dcIsOwner(d))return;const x=d.sh||DC_PRIV();const us=dcUsersList();
+  openModal(`<div class="mbox"><div class="mh"><h2>🔗 ${dt('مشاركة','Share')} · ${esc(d.title||'')}</h2><button class="btn sm" data-act="closeModal">✕</button></div>
+<p class="muted">${dt('الملف خاص بيك لحد ما تشاركه. اختار مين يقدر يشوفه:','This file is private until you share it. Choose who can see it:')}</p>
+<label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" id="dsDev"${x.dev?' checked':''}> <b>${dt('المطورين','Developers')}</b></label>
+<label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" id="dsUsr"${x.usr?' checked':''}> <b>${dt('كل المستخدمين','All users')}</b></label>
+<div class="muted" style="margin:10px 0 4px">${dt('أو أشخاص محددين:','Or specific people:')}</div>
+<div id="dsWho" style="max-height:180px;overflow:auto;border:1px solid var(--line,#ccc);border-radius:8px;padding:6px">${us.length?us.map(u=>`<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" data-nk="${esc(u.nk)}"${(x.who||[]).includes(u.nk)?' checked':''}> ${esc(u.name||u.nk)}${u.job?` <span class="muted">· ${esc(u.job)}</span>`:''}</label>`).join(''):`<span class="muted">${dt('مفيش مستخدمين معتمدين لسه.','No approved users yet.')}</span>`}</div>
+<div class="muted" style="margin:10px 0 4px">${dt('صلاحية اللي بتشاركه معاهم:','Their access:')}</div>
+<label class="row" style="gap:8px;margin:4px 0"><input type="radio" name="dsEd" value="0"${x.edit?'':' checked'}> ${dt('عرض فقط','View only')}</label>
+<label class="row" style="gap:8px;margin:4px 0"><input type="radio" name="dsEd" value="1"${x.edit?' checked':''}> ${dt('عرض وتعديل','View and edit')}</label>
+<div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button class="btn" data-act="closeModal">${dt('إلغاء','Cancel')}</button><button class="btn pri" data-act="docShareSave" data-id="${d.id}">${dt('حفظ','Save')}</button></div></div>`)}
+function dcShareSave(id){
+  const d=dcDocs().find(x=>x.id===id);if(!d||!dcIsOwner(d))return;const m=document.getElementById('modal');if(!m)return;
+  d.sh={dev:m.querySelector('#dsDev').checked?1:0,usr:m.querySelector('#dsUsr').checked?1:0,who:[...m.querySelectorAll('#dsWho [data-nk]')].filter(c=>c.checked).map(c=>c.dataset.nk),edit:(m.querySelector('input[name=dsEd]:checked')||{}).value==='1'?1:0};
+  if(!d.own)d.own=myNk();d.updated=Date.now();save();try{aud('doc.share',null,w=>w('غيّر مشاركة مستند ','changed sharing of ')+d.title)}catch(e){}
+  closeModal();toast(dt('تم حفظ المشاركة: ','Sharing saved: ')+dcShareTxt(d));render()}
 function dcHandle(a,el){
   switch(a){
     case 'docNew':dcNew(el.dataset.v,el.dataset.tpl);return true;
     case 'docOpen':dcOpen(el.dataset.id);return true;
     case 'docDup':dcDup(el.dataset.id);return true;
     case 'docDel':dcDel(el.dataset.id);return true;
+    case 'docShare':dcShareOpen(el.dataset.id);return true;
+    case 'docShareSave':dcShareSave(el.dataset.id);return true;
   }
   return false;
 }
+function dcSection(L,title,mine){
+  if(!mine&&!L.length)return '';
+  const card=d=>{const own=dcIsOwner(d),rw=dcCanEdit(d);return `<div class="card dcf"><div class="dcfh"><span class="dcfi">${d.type==='sheet'?'📊':'📝'}</span><div style="min-width:0"><b class="dcft">${esc(d.title||'')}</b><div class="muted">${d.type==='sheet'?'Excel':'Word'} · ${fmtDate(d.updated||0)}${(d.ed||d.by)?' · '+esc(d.ed||d.by):''}</div><div class="muted">${d.sh&&!(d.sh.dev||d.sh.usr||(d.sh.who||[]).length)?'🔒 '+dt('خاص','Private'):'👥 '+dt('مشترك مع: ','Shared with: ')+esc(dcShareTxt(d))}${!own&&d.sh?' · '+(rw?dt('تعديل','Edit'):dt('عرض فقط','View only')):''}</div></div></div><div class="actions"><button class="btn sm pri" data-act="docOpen" data-id="${d.id}">${rw?t('open'):'👁 '+dt('عرض','View')}</button>${own?`<button class="btn sm" data-act="docShare" data-id="${d.id}">🔗 ${dt('مشاركة','Share')}</button>`:''}<button class="btn sm" data-act="docDup" data-id="${d.id}">${dt('نسخ','Copy')}</button>${own||!d.sh?`<button class="btn sm bad" data-act="docDel" data-id="${d.id}">${t('del')}</button>`:''}</div></div>`};
+  return `<h3 style="margin:18px 0 8px">${title} <span class="muted">(${L.length})</span></h3>${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty card">${dt('لا توجد ملفات بعد. ابدأ بمستند أو جدول من فوق.','No files yet. Start with a document or sheet above.')}</div>`}`}
 function viewDocs(){
-  const L=dcDocs().slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const L=dcDocs().filter(dcCanSee).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const nb=(ty,tpl,lab)=>`<button class="btn sm" data-act="docNew" data-v="${ty}" data-tpl="${tpl}">${lab}</button>`;
   return `<div class="dcnew"><div class="card dcn"><h3>📝 ${dt('مستند Word','Word document')}</h3><p class="muted">${dt('اكتب وصمّم نماذج (فورمز) للطباعة: خطوط، جداول، صور، رأس وتذييل.','Write and design printable forms: fonts, tables, images, header & footer.')}</p><div class="dcnb">${nb('doc','blank','＋ '+dt('مستند فارغ','Blank'))}${nb('doc','deliv','＋ '+dt('نموذج تسليم','Delivery form'))}${nb('doc','issue','＋ '+dt('إذن صرف خامات','Issue note'))}</div></div>
 <div class="card dcn"><h3>📊 ${dt('جدول Excel','Excel sheet')}</h3><p class="muted">${dt('جداول بصيغ ودوال وتنسيق وفلترة وتصدير xlsx.','Sheets with formulas, formatting, filters and xlsx export.')}</p><div class="dcnb">${nb('sheet','blank','＋ '+dt('جدول فارغ','Blank'))}${nb('sheet','track','＋ '+dt('متابعة إنتاج','Production tracker'))}${nb('sheet','items','＋ '+dt('قائمة أصناف بإجمالي','Items with total'))}</div></div></div>
-<h3 style="margin:18px 0 8px">${dt('ملفاتي','My files')} <span class="muted">(${L.length})</span></h3>
-${L.length?`<div class="grid">${L.map(d=>`<div class="card dcf"><div class="dcfh"><span class="dcfi">${d.type==='sheet'?'📊':'📝'}</span><div style="min-width:0"><b class="dcft">${esc(d.title||'')}</b><div class="muted">${d.type==='sheet'?'Excel':'Word'} · ${fmtDate(d.updated||0)}${d.by?' · '+esc(d.by):''}</div></div></div><div class="actions"><button class="btn sm pri" data-act="docOpen" data-id="${d.id}">${t('open')}</button><button class="btn sm" data-act="docDup" data-id="${d.id}">${dt('نسخ','Copy')}</button><button class="btn sm bad" data-act="docDel" data-id="${d.id}">${t('del')}</button></div></div>`).join('')}</div>`:`<div class="empty card">${dt('لا توجد ملفات بعد. ابدأ بمستند أو جدول من فوق.','No files yet. Start with a document or sheet above.')}</div>`}
+${dcSection(L.filter(d=>dcIsOwner(d)),dt('ملفاتي','My files'),true)}
+${dcSection(L.filter(d=>!dcIsOwner(d)),dt('مشاركة معي','Shared with me'),false)}
 <p class="muted" style="margin-top:12px">${dt('الملفات بتتحفظ تلقائياً وبتتزامن مع باقي الأجهزة.','Files autosave and sync across devices.')}</p>`;
 }
 
@@ -4483,7 +4519,7 @@ function syDocs(){const m=new Map();const put=(k,i,o)=>m.set(k+'|'+i,o);
   (state.moves||[]).forEach(x=>put('mv',x.id,x));(state.events||[]).forEach(x=>put('ev',x.id,x));(state.tasks||[]).filter(tkMine).forEach(x=>put('tk',x.id,x));(state.docs||[]).forEach(x=>put('dc',x.id,x));(state.quotes||[]).forEach(x=>put('qt',x.id,x));if(isDevOn())(state.users||[]).forEach(x=>put('us',x.nk,x));else if(state.myReq)put('rq',DEV,state.myReq);put('meta','counter',{n:state.counter||0});put('meta','qcounter',{n:state.qcounter||0});return m}
 function syScan(){
   if(!(syOn()&&SS.linked))return;const cur=syDocs();const del=[];let ch=0;const t0=nowS();const seen=new Set();
-  cur.forEach((o,key)=>{seen.add(key);const hs=h53(JSON.stringify(o));if(SS.hashes[key]!==hs){const i=key.indexOf('|');SS.queue[key]={kind:key.slice(0,i),id:key.slice(i+1),data:o,deleted:false,updated_at:t0,updated_by:DEV};SS.hashes[key]=hs;ch++}});
+  cur.forEach((o,key)=>{seen.add(key);const hs=h53(JSON.stringify(o));if(SS.hashes[key]!==hs){if(key.startsWith('dc|')&&!dcCanEdit(o)){SS.hashes[key]=hs;return}const i=key.indexOf('|');SS.queue[key]={kind:key.slice(0,i),id:key.slice(i+1),data:o,deleted:false,updated_at:t0,updated_by:DEV};SS.hashes[key]=hs;ch++}});
   Object.keys(SS.hashes).forEach(key=>{if(!seen.has(key)&&SS.hashes[key]!=='x'){del.push(key)}});
   const live=Object.keys(SS.hashes).filter(k=>SS.hashes[k]!=='x'),shipLive=live.filter(k=>k.startsWith('ship|')).length,shipDel=del.filter(k=>k.startsWith('ship|')).length;
   if((del.length>Math.max(5,live.length*.5)||(shipDel>=3&&shipDel>=shipLive*.5))&&!SY.mass){SY.mass=true;askC(t('syMassDel')).then(ok=>{SY.mass=false;if(ok)syDelKeys(del,t0);else{/* restore view of hashes so we re-pull later */syPull(true)}});return}
@@ -4525,7 +4561,7 @@ function syApply(rec){
     case 'ship':up(state.shipments,x=>x.id);break;case 'inv':state.inventory=state.inventory||[];up(state.inventory,x=>x.id);break;
     case 'cat':state.catalog=state.catalog||[];up(state.catalog,x=>x.code);break;case 'fold':state.folders=state.folders||[];up(state.folders,x=>x.id);break;
     case 'mv':state.moves=state.moves||[];up(state.moves,x=>x.id);break;case 'ev':state.events=state.events||[];up(state.events,x=>x.id);break;case 'tk':state.tasks=state.tasks||[];if(!del&&!(d&&String(d.by||'')===me()))return false;up(state.tasks,x=>x.id);try{tkSchedNative()}catch(e){}break;
-    case 'dc':state.docs=state.docs||[];up(state.docs,x=>x.id);break;
+    case 'dc':{state.docs=state.docs||[];if(!del&&d&&!dcCanSee(d)){const i=state.docs.findIndex(x=>x.id===rec.id);if(i>=0)state.docs.splice(i,1);SS.hashes[key]='x';return i>=0}up(state.docs,x=>x.id);break}
     case 'qt':state.quotes=state.quotes||[];up(state.quotes,x=>x.id);break;
     case 'us':{state.users=state.users||[];const b4=permSig();up(state.users,x=>x.nk);try{accSync()}catch(e){}if(!isDevOn()&&permSig()!==b4){_rfN=20;setTimeout(()=>{try{toast(AX('🔓 اتحدّثت صلاحياتك','🔓 Your access was updated'))}catch(e){}},500)}break}
     case 'rq':state.reqs=state.reqs||[];up(state.reqs,x=>x.dev);break;
